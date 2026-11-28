@@ -133,5 +133,42 @@ html,body{background:#141412}
   <figure class="vb-mth__figure" data-speed="0.035"><img class="vb-mth__image" src="images/mothe-campaign-037.jpg" alt="A woman holding a lamp in a still lake at dusk" width="1600" height="893"><figcaption class="vb-mth__caption"><span>One light</span><span>03</span></figcaption></figure>
   <figure class="vb-mth__figure" data-speed="-0.015"><img class="vb-mth__image" src="images/mothe-campaign-040.jpg" alt="A white moth resting on one illuminated keyboard key" width="1600" height="893"><figcaption class="vb-mth__caption"><span>Still up</span><span>04</span></figcaption></figure>
  </div></div>
-</div></div></div></section>
-</body></html>
+ <div class="vb-mth__gallerybar"><p class="vb-mth__gallerytitle">Mothe, after dark. / Brand imagery</p><div class="vb-mth__controls" hidden><button class="vb-mth__arrow" type="button" data-direction="-1" aria-label="Previous image">←</button><button class="vb-mth__arrow" type="button" data-direction="1" aria-label="Next image">→</button></div></div>
+</div>
+<div class="vb-mth__manifesto" aria-labelledby="mothe-manifesto"><p class="vb-mth__label">The idea</p><h2 id="mothe-manifesto"><span>We</span> <span>don’t</span> <span>decorate.</span> <span>We</span> <span>select.</span> <span>We</span> <span>cut</span> <span>what</span> <span>doesn’t</span> <span>glow.</span> <span>And</span> <span>leave</span> <em>one light</em> <span>on.</span></h2></div><p class="vb-mth__scrollnote" aria-hidden="true">SCROLL TO FIND THE ONE THING ↓</p></div></div>
+<script>
+(function(){
+var root=document.getElementById('mothe-home');if(!root)return;
+var view=root.querySelector('.vb-mth__viewport'),controls=root.querySelector('.vb-mth__controls');
+var experience=root.querySelector('.vb-mth__experience');
+var buttons=Array.from(root.querySelectorAll('.vb-mth__arrow')),figures=Array.from(root.querySelectorAll('.vb-mth__figure')),words=Array.from(root.querySelectorAll('.vb-mth__manifesto h2 span'));
+var motion=window.matchMedia('(prefers-reduced-motion: reduce)'),desktop=window.matchMedia('(min-width:961px)');
+var frame=0;
+function clamp(v){return Math.max(0,Math.min(1,v))}
+function update(){
+ frame=0;var active=desktop.matches&&!motion.matches;
+ root.classList.toggle('vb-mth--motion',active);
+ controls.hidden=active;view.tabIndex=active?-1:0;
+ if(active){
+  var rect=experience.getBoundingClientRect(),p=clamp(-rect.top/Math.max(1,experience.offsetHeight-window.innerHeight));
+  var open=clamp((p-.05)/.65),reveal=clamp((p-.35)/.24);
+  root.style.setProperty('--mast-opacity',1-clamp(p/.3));
+  root.style.setProperty('--mast-y',(-p*90)+'px');
+  root.style.setProperty('--manifesto-opacity',reveal);
+  root.style.setProperty('--manifesto-y',((1-reveal)*35)+'px');
+  var x=[-65,-80,70,55],y=[-8,18,-10,12];
+  figures.forEach(function(el,i){el.style.setProperty('--move-x',(open*x[i])+'vw');el.style.setProperty('--move-y',(open*y[i])+'vh');el.style.setProperty('--turn',(open*(i%2?5:-5))+'deg');el.style.setProperty('--photo-opacity',1-clamp((p-.72)/.25))});
+  words.forEach(function(el,i){var lit=clamp((p-.26-i*.024)/.12);var a=[119,117,110],b=[244,241,234];el.style.setProperty('--word-color','rgb('+a.map(function(v,j){return Math.round(v+(b[j]-v)*lit)}).join(',')+')')});
+ }
+ buttons[0].disabled=view.scrollLeft<=2;buttons[1].disabled=view.scrollLeft>=view.scrollWidth-view.clientWidth-2;
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+buttons.forEach(function(button){button.addEventListener('click',function(){view.scrollBy({left:Number(button.dataset.direction)*(figures[0].getBoundingClientRect().width+12),behavior:motion.matches?'auto':'smooth'})})});
+view.addEventListener('scroll',schedule,{passive:true});window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
+if(motion.addEventListener)motion.addEventListener('change',schedule);
+update();
+})();
+</script>
+</section>
+</body>
+</html>
