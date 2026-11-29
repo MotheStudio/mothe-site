@@ -27,6 +27,7 @@ function shouldPlay(film) {
 function syncFilmButton(film) {
   const { button, name } = filmStates.get(film);
   const playing = !film.paused && !film.ended;
+  button.hidden = playing || Boolean(film.error);
   button.textContent = playing ? "Pause film" : "Play film";
   button.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${name} film`);
 }
