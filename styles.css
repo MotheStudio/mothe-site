@@ -307,6 +307,7 @@ body {
 
 
 [hidden] { display: none !important; }
+.phone-only, .phone-film { display: none; }
 
 .reading-view {
   display: flex;
@@ -403,101 +404,136 @@ main {
   .scene .gallery { overflow: visible; }
 }
 
-/* Phones use document flow, not a viewport-height desktop scene.
+/* Phones: one screen, no scrolling. One picture fills the screen behind the wordmark;
+   studio line on top, "Coming soon" and Instagram at the bottom.
    Keep this query in sync with mobileLayout in motion.js. */
 @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
-  .film-toggle { display: block; }
-  :root { --gutter: 16px; }
+  :root { --edge: 20px; }
 
-  .experience.is-interactive .scene {
-    position: relative;
-    display: flex;
-    flex-direction: column;
+  body:has(.experience.is-interactive) { overflow: hidden; }
+  .experience.is-interactive {
+    height: 100svh;
+    height: 100dvh;
+    overflow: hidden;
   }
+  .experience.is-interactive .scene { position: relative; height: 100%; }
+  .experience.is-interactive .scene-travel,
+  .experience.is-interactive .reading-view,
+  .experience.is-interactive .view-toggle,
+  .experience.is-interactive .film-toggle { display: none; }
 
-  .experience.is-interactive .scene-travel { display: none; }
+  .phone-only { display: block; }
 
   .scene .hero {
-    position: relative;
-    inset: auto;
-    order: -1;
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
-    gap: 0;
     width: 100%;
-    height: auto;
+    height: 100%;
     min-height: 0;
-    padding-bottom: 0;
+    padding: env(safe-area-inset-top) 0 max(20px, env(safe-area-inset-bottom));
     visibility: visible;
-    overflow: visible;
+    overflow: hidden;
     background: var(--night);
   }
+  /* The portrait cut has extra sky on top so the face sits below the wordmark. */
+  .scene .hero[data-phone-bg="cube"] {
+    background: #23263b url("images/mothe-cube-phone.jpg") center top / cover no-repeat;
+  }
 
-  .site-header { min-height: 64px; gap: 16px; }
+  .site-header,
+  .masthead p,
+  .phone-foot {
+    font: 400 12px/1.3 "DM Mono", ui-monospace, monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .site-header {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    min-height: 48px;
+    margin-inline: var(--edge);
+  }
+  .site-header a, .phone-foot a { text-decoration: none; }
   .scene .site-header, .scene .masthead { opacity: 1; transform: none; }
 
   .masthead {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    margin: 24px 0 32px;
+    position: relative;
+    z-index: 2;
+    display: block;
+    flex: none;
+    margin: 6px var(--edge) 0;
   }
-
-  .masthead h1 {
-    grid-column: 1;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 533.67 / 160;
-  }
-
+  .masthead h1 { width: 100%; height: auto; aspect-ratio: 533.67 / 160; }
   .masthead p {
-    grid-column: 1;
-    justify-self: end;
-    font-size: 13px;
-    line-height: 1.3;
+    display: flex;
+    justify-content: space-between;
+    justify-self: stretch;
+    gap: 12px;
+    margin: 12px 0 0;
+    color: var(--paper);
+    font-size: clamp(9px, 2.8vw, 12px);
+    letter-spacing: .06em;
+    white-space: nowrap;
   }
+  .masthead p br { display: none; }
+  /* Over a picture the selected letter is see-through, like the one-colour logo. */
+  .logo-cutout { fill: var(--night); }
 
-  .scene .gallery {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    gap: 24px;
-    margin: 0;
-    overflow: visible;
-    scroll-snap-type: none;
-    transform: none;
+  .scene .gallery { display: contents; }
+  .gallery .campaign-frame { display: none; }
+
+  .phone-foot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: auto var(--edge) 0;
+    color: var(--paper);
   }
+  .phone-foot a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: inherit;
+    border-bottom: 0;
+  }
+  .phone-foot a:active { background: var(--phosphor); color: var(--night); }
 
-  .gallery .campaign-frame {
-    grid-column: 1;
+  /* Film version: the graded portrait Nia film fills the screen. The darker top under the
+     wordmark and the lower edge are graded into the file itself. */
+  .hero[data-phone-bg="film"] { background: #10131a; }
+  .hero[data-phone-bg="film"] .phone-film {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    display: block;
     width: 100%;
-    height: auto;
-    max-height: none;
-    margin: 0;
-    transform: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% center;
+  }
+  /* Film grain, as in the brand book. */
+  .hero[data-phone-bg="film"]::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 120px;
+    mix-blend-mode: overlay;
+    opacity: .28;
+    pointer-events: none;
   }
 
-  /* Show the complete video composition instead of enlarging a narrow crop. */
-  .gallery .campaign-film { aspect-ratio: 3856 / 2148; }
-  .gallery .campaign-frame:nth-child(2) { aspect-ratio: 4 / 5; }
-  .gallery .campaign-frame:nth-child(4) {
-    justify-self: end;
-    width: 78%;
-    aspect-ratio: 1;
+  @media (orientation: landscape) and (max-height: 500px) {
+    .masthead { width: 36vw; }
+    .masthead p { display: block; white-space: normal; }
+    .masthead p br { display: inline; }
+    .scene .hero[data-phone-bg="cube"] { background-position: center 38%; }
   }
-
-  .experience.is-interactive .reading-view {
-    min-height: 0;
-    margin-top: 56px;
-    opacity: 1;
-  }
-
-  .reading-view main { padding-top: 0; }
-  .reading-header { border-top: 1px solid #373630; padding-top: 12px; }
-  .reading-content { gap: 40px; margin: 24px auto 40px; padding: 0 20px; }
-  .manifesto h2 { font-size: clamp(24px, 7.2vw, 52px); }
-  .manifesto-line { white-space: normal; }
-  .manifesto-line + .manifesto-line { margin-top: .18em; }
-  .scene .manifesto-line { opacity: 1; clip-path: none; transform: none; }
-  .launch { grid-column: 1 / -1; }
-  .site-footer { gap: 8px; }
 }

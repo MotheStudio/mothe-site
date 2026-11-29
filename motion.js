@@ -4,7 +4,7 @@ const travel = experience.querySelector(".scene-travel");
 const hero = scene.querySelector(".hero");
 const reading = scene.querySelector(".reading-view");
 const showIdea = hero.querySelector("[data-show-idea]");
-const films = [...hero.querySelectorAll("video")];
+const films = [...hero.querySelectorAll(".campaign-video")];
 const showPhotos = reading.querySelector("[data-show-photos]");
 const lines = reading.querySelectorAll(".manifesto-line");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -126,8 +126,9 @@ function range(progress, start, end) {
 function render() {
   frame = 0;
   if (mobileLayout.matches) {
+    // Phones show a single screen: one picture behind the wordmark.
     hero.inert = false;
-    reading.inert = false;
+    reading.inert = true;
     filmsVisible = true;
     updatePlayback();
     return;
@@ -178,12 +179,7 @@ function cancelViewChange() {
 
 function goToView(position) {
   cancelViewChange();
-  if (mobileLayout.matches) {
-    (position ? reading : hero).scrollIntoView({
-      behavior: reducedMotion.matches ? "instant" : "smooth", block: "start"
-    });
-    return;
-  }
+  if (mobileLayout.matches) return;
   const from = window.scrollY;
   const target = from + experience.getBoundingClientRect().top + travel.offsetHeight * position;
   if (reducedMotion.matches) {
@@ -200,6 +196,39 @@ function goToView(position) {
   }
   viewFrame = requestAnimationFrame(step);
 }
+
+// Phones have no film button. If autoplay is refused (Low Power Mode), any tap starts the film.
+hero.addEventListener("click", () => {
+  if (!mobileLayout.matches) return;
+  for (const film of films) {
+    const state = filmStates.get(film);
+    if (!film.paused || !visibleFilms.has(film)) continue;
+    state.userPaused = false;
+    state.userStarted = true;
+    state.blocked = false;
+    startFilm(film, true);
+  }
+});
+
+// Phones: the graded portrait film plays behind the wordmark. It is never loaded on desktop.
+const phoneFilm = hero.querySelector(".phone-film");
+function syncPhoneFilm() {
+  const play = mobileLayout.matches && !document.hidden && !reducedMotion.matches;
+  if (!play) {
+    if (!phoneFilm.paused) phoneFilm.pause();
+    return;
+  }
+  phoneFilm.muted = true;
+  phoneFilm.playsInline = true;
+  if (phoneFilm.preload === "none") phoneFilm.preload = "auto";
+  if (phoneFilm.paused) Promise.resolve(phoneFilm.play()).catch(() => {});
+}
+// Low Power Mode refuses autoplay; the first tap starts the film.
+hero.addEventListener("click", syncPhoneFilm);
+document.addEventListener("visibilitychange", syncPhoneFilm);
+mobileLayout.addEventListener("change", syncPhoneFilm);
+reducedMotion.addEventListener("change", syncPhoneFilm);
+syncPhoneFilm();
 
 experience.classList.add("is-interactive");
 hero.hidden = false;
