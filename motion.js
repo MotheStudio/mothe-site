@@ -9,9 +9,6 @@ const showPhotos = reading.querySelector("[data-show-photos]");
 const lines = reading.querySelectorAll(".manifesto-line");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const mobileLayout = window.matchMedia("(max-width: 767px), (max-height: 500px) and (pointer: coarse)");
-const gallery = hero.querySelector(".gallery");
-const galleryCount = hero.querySelector(".gallery-count");
-const frames = [...gallery.querySelectorAll(".campaign-frame")];
 const visibleFilms = new Set();
 const filmStates = new Map();
 
@@ -128,7 +125,7 @@ function range(progress, start, end) {
 function render() {
   frame = 0;
   if (mobileLayout.matches) {
-    // Phones show a single screen: wordmark, a gallery to swipe, and the studio line.
+    // Phones show a single screen: one picture behind the wordmark.
     hero.inert = false;
     reading.inert = true;
     filmsVisible = true;
@@ -199,36 +196,18 @@ function goToView(position) {
   viewFrame = requestAnimationFrame(step);
 }
 
-// Phones have no film button: a tap on a film pauses or plays it.
-// The same tap starts a film when autoplay is refused (Low Power Mode).
-for (const film of films) {
-  film.closest(".campaign-film").addEventListener("click", (event) => {
-    if (!mobileLayout.matches || event.target.closest("button, a")) return;
+// Phones have no film button. If autoplay is refused (Low Power Mode), any tap starts the film.
+hero.addEventListener("click", () => {
+  if (!mobileLayout.matches) return;
+  for (const film of films) {
     const state = filmStates.get(film);
-    if (!film.paused) {
-      state.userPaused = true;
-      film.pause();
-    } else {
-      state.userPaused = false;
-      state.userStarted = true;
-      state.blocked = false;
-      visibleFilms.add(film);
-      startFilm(film, true);
-    }
-  });
-}
-
-// Phone gallery counter: the frame nearest the left edge is the current one.
-function updateCount() {
-  const edge = gallery.getBoundingClientRect().left;
-  let current = 0;
-  frames.forEach((item, index) => {
-    if (item.getBoundingClientRect().left - edge < item.offsetWidth / 2) current = index;
-  });
-  if (gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 2) current = frames.length - 1;
-  galleryCount.textContent = `0${current + 1} / 0${frames.length}`;
-}
-gallery.addEventListener("scroll", updateCount, { passive: true });
+    if (!film.paused || !visibleFilms.has(film)) continue;
+    state.userPaused = false;
+    state.userStarted = true;
+    state.blocked = false;
+    startFilm(film, true);
+  }
+});
 
 experience.classList.add("is-interactive");
 hero.hidden = false;

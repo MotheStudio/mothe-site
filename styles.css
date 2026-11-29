@@ -386,11 +386,11 @@ main {
   .scene .gallery { overflow: visible; }
 }
 
-/* Phones: one screen, no page scroll. Text on top, the campaign to swipe in the middle,
-   text below. It repeats the desktop opening: staggered frames that rise into the wordmark.
+/* Phones: one screen, no scrolling. One picture fills the screen behind the wordmark;
+   studio line on top, "Coming soon" and Instagram at the bottom.
    Keep this query in sync with mobileLayout in motion.js. */
 @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
-  :root { --gutter: 12px; --edge: 20px; }
+  :root { --edge: 20px; }
 
   body:has(.experience.is-interactive) { overflow: hidden; }
   .experience.is-interactive {
@@ -409,96 +409,107 @@ main {
   .scene .hero {
     position: absolute;
     inset: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 48px auto minmax(0, 1fr) auto;
-    gap: 0;
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     min-height: 0;
-    padding: env(safe-area-inset-top) 0 max(16px, env(safe-area-inset-bottom));
+    padding: env(safe-area-inset-top) 0 max(20px, env(safe-area-inset-bottom));
     visibility: visible;
     overflow: hidden;
     background: var(--night);
   }
+  /* The portrait cut has extra sky on top so the face sits below the wordmark. */
+  .scene .hero[data-phone-bg="cube"] {
+    background: #23263b url("images/mothe-cube-phone.jpg") center top / cover no-repeat;
+  }
 
   .site-header,
   .masthead p,
-  .gallery-count {
-    font: 400 12px/1.4 "DM Mono", ui-monospace, monospace;
+  .phone-foot {
+    font: 400 12px/1.3 "DM Mono", ui-monospace, monospace;
     letter-spacing: .08em;
     text-transform: uppercase;
   }
 
-  .site-header { grid-column: 1 / -1; min-height: 0; margin-inline: var(--edge); }
-  .site-header .phone-only { color: var(--smoke); }
-  .site-header a { text-decoration: none; }
+  .site-header {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    min-height: 48px;
+    margin-inline: var(--edge);
+  }
+  .site-header a, .phone-foot a { text-decoration: none; }
   .scene .site-header, .scene .masthead { opacity: 1; transform: none; }
 
-  .masthead { display: contents; }
-  .masthead h1 {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: auto;
-    height: auto;
-    margin: 6px var(--edge) 0;
-    aspect-ratio: 533.67 / 160;
-  }
-  .masthead p {
-    grid-column: 1;
-    grid-row: 4;
-    align-self: end;
-    margin: 16px 0 0 var(--edge);
-  }
-  .gallery-count {
-    grid-column: 2;
-    grid-row: 4;
-    align-self: end;
-    margin: 0 var(--edge) 0 0;
-    color: var(--smoke);
-  }
-
-  /* The row starts under the wordmark and rises into it, as on desktop. */
-  .scene .gallery {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    container-type: size;
-    display: flex;
-    align-items: flex-start;
-    gap: var(--gutter);
-    min-width: 0;
-    min-height: 0;
-    margin: calc(-1 * min(7vw, 4svh)) 0 0;
-    padding-inline: var(--edge);
-    overflow: auto hidden;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--edge);
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    transform: none;
-  }
-  .scene .gallery::-webkit-scrollbar { display: none; }
-
-  .gallery .campaign-frame {
+  .masthead {
+    position: relative;
+    z-index: 2;
+    display: block;
     flex: none;
-    width: min(74cqw, (100cqh - var(--frame-offset)) * .8);
-    height: calc(100cqh - var(--frame-offset));
-    max-height: none;
-    margin: var(--frame-offset) 0 0;
-    aspect-ratio: auto;
-    scroll-snap-align: start;
-    transform: none;
+    margin: 6px var(--edge) 0;
   }
-  .gallery .campaign-frame:nth-child(1) { --frame-offset: min(15vw, 9svh); object-position: 70% center; }
-  .gallery .campaign-frame:nth-child(2) { --frame-offset: 0px; }
-  .gallery .campaign-frame:nth-child(3) { --frame-offset: min(10vw, 6svh); }
-  .gallery .campaign-frame:nth-child(4) { --frame-offset: min(22vw, 13svh); object-position: 62% center; }
+  .masthead h1 { width: 100%; height: auto; aspect-ratio: 533.67 / 160; }
+  .masthead p {
+    display: flex;
+    justify-content: space-between;
+    justify-self: stretch;
+    gap: 12px;
+    margin: 12px 0 0;
+    color: var(--paper);
+    font-size: clamp(9px, 2.8vw, 12px);
+    letter-spacing: .06em;
+    white-space: nowrap;
+  }
+  .masthead p br { display: none; }
+  /* Over a picture the selected letter is see-through, like the one-colour logo. */
+  .logo-cutout { fill: var(--night); }
+
+  .scene .gallery { display: contents; }
+  .gallery .campaign-frame { display: none; }
+
+  .phone-foot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: auto var(--edge) 0;
+    color: var(--paper);
+  }
+  .phone-foot a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: inherit;
+    border-bottom: 0;
+  }
+  .phone-foot a:active { background: var(--phosphor); color: var(--night); }
+
+  /* Film version: the Nia film fills the screen instead of the still. */
+  .hero[data-phone-bg="film"] { --film-top: calc(env(safe-area-inset-top) + 34vw); background: #333c5c; }
+  .hero[data-phone-bg="film"] .campaign-frame:nth-child(1) {
+    position: absolute;
+    z-index: 1;
+    inset: var(--film-top, 0px) 0 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    aspect-ratio: auto;
+    background: none;
+    transform: none;
+    object-position: 70% center;
+    /* Feather the top edge into the cloud colour; a seam, not a visible gradient. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24%);
+    mask-image: linear-gradient(to bottom, transparent, #000 24%);
+  }
 
   @media (orientation: landscape) and (max-height: 500px) {
-    .scene .hero { grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); grid-template-rows: 44px auto minmax(0, 1fr); }
-    .masthead h1 { grid-column: 1; margin-right: 0; }
-    .masthead p { grid-row: 3; align-self: start; }
-    .gallery-count { display: none; }
-    .scene .gallery { grid-column: 2; grid-row: 2 / -1; margin-top: 0; }
+    .masthead { width: 36vw; }
+    .masthead p { display: block; white-space: normal; }
+    .masthead p br { display: inline; }
+    .scene .hero[data-phone-bg="cube"] { background-position: center 38%; }
   }
 }
