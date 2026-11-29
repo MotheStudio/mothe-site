@@ -12,6 +12,8 @@ const mobileLayout = window.matchMedia("(max-width: 767px), (max-height: 500px) 
 const visibleFilms = new Set();
 const filmStates = new Map();
 
+const panFrame = films[0].closest(".campaign-film");
+let revealTargets = [...scene.querySelectorAll(".manifesto, .campaign-frame, .frame-note, .cta-display")];
 let frame = 0;
 let viewFrame = 0;
 let openingTimer;
@@ -129,6 +131,8 @@ function render() {
     reading.inert = false;
     filmsVisible = true;
     updatePlayback();
+    panFilm();
+    revealOnScroll();
     return;
   }
 
@@ -162,6 +166,28 @@ function render() {
   if (focusTarget) focusTarget.focus({ preventScroll: true });
 }
 
+// On phones the wide Nia film sits in a tall frame and pans as the page scrolls.
+function panFilm() {
+  if (reducedMotion.matches) {
+    panFrame.style.removeProperty("--pan");
+    return;
+  }
+  const box = panFrame.getBoundingClientRect();
+  const progress = range((window.innerHeight - box.top) / (window.innerHeight + box.height), 0, 1);
+  panFrame.style.setProperty("--pan", `${38 + 34 * progress}%`);
+}
+
+function revealOnScroll() {
+  if (!revealTargets.length) return;
+  const line = window.innerHeight * 0.88;
+  revealTargets = revealTargets.filter((element) => {
+    // The transform offset is part of the rect, so measure the untransformed position.
+    if (element.getBoundingClientRect().top - 24 > line) return true;
+    element.classList.add("is-seen");
+    return false;
+  });
+}
+
 function scheduleRender() {
   if (!frame) frame = requestAnimationFrame(render);
 }
@@ -178,7 +204,7 @@ function cancelViewChange() {
 function goToView(position) {
   cancelViewChange();
   if (mobileLayout.matches) {
-    (position ? reading : hero).scrollIntoView({
+    (position ? reading.querySelector(".manifesto") : hero.querySelector(".site-header")).scrollIntoView({
       behavior: reducedMotion.matches ? "instant" : "smooth", block: "start"
     });
     return;
@@ -201,6 +227,9 @@ function goToView(position) {
 }
 
 experience.classList.add("is-interactive");
+
+// Phone scroll reveals; render() marks each piece once it enters the screen.
+experience.classList.add("has-reveals");
 hero.hidden = false;
 showPhotos.hidden = false;
 showIdea.addEventListener("click", () => goToView(1));
