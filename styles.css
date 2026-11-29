@@ -450,13 +450,8 @@ main {
     text-transform: uppercase;
   }
 
-  .site-header {
-    position: relative;
-    z-index: 2;
-    flex: none;
-    min-height: 48px;
-    margin-inline: var(--edge);
-  }
+  /* No top bar on phones: the wordmark sits at the top. */
+  .experience.is-interactive .site-header { display: none; }
   .site-header a, .phone-foot a { text-decoration: none; }
   .scene .site-header, .scene .masthead { opacity: 1; transform: none; }
 
@@ -465,7 +460,7 @@ main {
     z-index: 2;
     display: block;
     flex: none;
-    margin: 6px var(--edge) 0;
+    margin: 20px var(--edge) 0;
   }
   .masthead h1 { width: 100%; height: auto; aspect-ratio: 533.67 / 160; }
   .masthead p {
