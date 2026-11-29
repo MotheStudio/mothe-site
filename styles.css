@@ -150,6 +150,7 @@ body {
 }
 
 .film-toggle {
+  display: none;
   position: absolute;
   z-index: 1;
   right: 10px;
@@ -388,6 +389,7 @@ main {
 /* Phones use document flow, not a viewport-height desktop scene.
    Keep this query in sync with mobileLayout in motion.js. */
 @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
+  .film-toggle { display: block; }
   :root { --gutter: 16px; }
 
   .experience.is-interactive .scene {
