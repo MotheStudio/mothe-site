@@ -201,7 +201,7 @@ body {
 .campaign-frame:nth-child(1) {
   --frame-ratio: 4 / 5;
   --frame-offset: min(9vw, 13svh);
-  object-position: 60% center;
+  object-position: 50% 45%;
 }
 .campaign-frame:nth-child(3) { --frame-offset: min(6vw, 10svh); }
 .campaign-frame:nth-child(4) {
