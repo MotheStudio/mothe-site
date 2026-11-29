@@ -26,6 +26,7 @@
   <main class="cover" aria-labelledby="studio-name">
     <div class="cover-image">
       <img src="media/mothe-lake-cover.jpg" width="1600" height="900" fetchpriority="high"
+        data-motion-src="media/mothe-lake-motion.webp"
         alt="A woman sits with a laptop on a floating island surrounded by glowing screens at dusk.">
       <video data-src="media/mothe-lake-cover-hd.mp4" poster="media/mothe-lake-cover.jpg"
         muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
@@ -51,37 +52,81 @@
   </main>
   <script>
     const coverFilm = document.querySelector(".cover-image video");
+    const coverImage = document.querySelector(".cover-image img");
+    const stillImage = coverImage.getAttribute("src");
     const playFilm = document.querySelector(".film-play");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let autoplayTimer;
+    let animationUnavailable = false;
+
+    function showCoverAnimation() {
+      clearTimeout(autoplayTimer);
+      if (reduceMotion.matches || document.hidden || navigator.connection?.saveData) return;
+      if (animationUnavailable) {
+        playFilm.hidden = Boolean(coverFilm.error);
+      } else if (coverImage.getAttribute("src") === stillImage) {
+        coverImage.src = coverImage.dataset.motionSrc;
+      }
+    }
+
+    coverImage.addEventListener("load", () => {
+      if (coverImage.getAttribute("src") === coverImage.dataset.motionSrc) {
+        coverFilm.autoplay = false;
+        coverFilm.pause();
+        coverFilm.hidden = true;
+        playFilm.hidden = true;
+      }
+    });
+    coverImage.addEventListener("error", () => {
+      if (coverImage.getAttribute("src") !== coverImage.dataset.motionSrc) return;
+      animationUnavailable = true;
+      coverImage.src = stillImage;
+      playFilm.hidden = Boolean(coverFilm.error);
+    });
 
     function startCoverFilm(autoplay) {
       coverFilm.autoplay = autoplay;
       coverFilm.muted = true;
       if (!coverFilm.hasAttribute("src")) coverFilm.src = coverFilm.dataset.src;
       coverFilm.play().catch((error) => {
-        if (error.name === "NotAllowedError" && !reduceMotion.matches) {
-          playFilm.hidden = false;
-        }
+        if (error.name === "NotAllowedError") showCoverAnimation();
       });
     }
 
     function syncCoverFilm() {
       if (reduceMotion.matches || document.hidden) {
+        clearTimeout(autoplayTimer);
         coverFilm.autoplay = false;
         coverFilm.pause();
-        if (reduceMotion.matches) playFilm.hidden = true;
+        if (reduceMotion.matches) {
+          if (coverImage.getAttribute("src") !== stillImage) coverImage.src = stillImage;
+          playFilm.hidden = true;
+        }
       } else if (navigator.connection?.saveData && !coverFilm.hasAttribute("src")) {
         playFilm.hidden = false;
-      } else if (!coverFilm.error) {
+      } else if (coverFilm.error) {
+        showCoverAnimation();
+      } else if (coverImage.getAttribute("src") === stillImage) {
+        coverFilm.hidden = false;
+        clearTimeout(autoplayTimer);
+        autoplayTimer = setTimeout(() => {
+          if (coverFilm.paused || coverFilm.currentTime === 0) showCoverAnimation();
+        }, 2400);
         startCoverFilm(true);
       }
     }
 
     playFilm.addEventListener("click", () => startCoverFilm(false));
-    coverFilm.addEventListener("playing", () => { playFilm.hidden = true; });
+    coverFilm.addEventListener("playing", () => {
+      clearTimeout(autoplayTimer);
+      coverFilm.hidden = false;
+      if (coverImage.getAttribute("src") !== stillImage) coverImage.src = stillImage;
+      playFilm.hidden = true;
+    });
     coverFilm.addEventListener("error", () => {
       coverFilm.hidden = true;
       playFilm.hidden = true;
+      showCoverAnimation();
     });
     reduceMotion.addEventListener("change", syncCoverFilm);
     document.addEventListener("visibilitychange", syncCoverFilm);
