@@ -12,21 +12,22 @@
 <meta property="og:title" content="mothe — Independent digital studio">
 <meta property="og:description" content="Web design, UX/UI, copywriting and AI photography and video. Based in the UK.">
 <meta property="og:url" content="https://mothe.studio/">
-<meta property="og:image" content="https://mothe.studio/images/mothe-cube-landscape.jpg">
-<meta property="og:image:width" content="2560">
-<meta property="og:image:height" content="1429">
-<meta property="og:image:alt" content="A woman holds an illuminated mothe mark against a dark sky.">
+<meta property="og:image" content="https://mothe.studio/media/mothe-lake-cover.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="A woman sits with a laptop on a floating island surrounded by glowing screens at dusk.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="landing.css?v=one-photo">
+  <link rel="stylesheet" href="landing.css?v=lake-film">
 </head>
 <body>
   <main class="cover" aria-labelledby="studio-name">
     <div class="cover-image">
-      <img src="images/mothe-cube-landscape.jpg" width="2560" height="1429" fetchpriority="high"
-        alt="A woman holds the illuminated mothe cube in a field at dusk.">
+      <img src="media/mothe-lake-cover.jpg" width="1600" height="900" fetchpriority="high"
+        alt="A woman sits with a laptop on a floating island surrounded by glowing screens at dusk.">
+      <video src="media/mothe-lake-cover.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
     </div>
     <header class="studio">
       <h1 id="studio-name" aria-label="mothe">
@@ -43,5 +44,26 @@
       <a href="https://www.instagram.com/mothe.studio">Instagram</a>
     </footer>
   </main>
+  <script>
+    const coverFilm = document.querySelector(".cover-image video");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function syncCoverFilm() {
+      if (reduceMotion.matches || navigator.connection?.saveData) {
+        coverFilm.pause();
+        coverFilm.classList.remove("is-playing");
+      } else if (document.hidden) {
+        coverFilm.pause();
+      } else {
+        coverFilm.play().catch(() => coverFilm.classList.remove("is-playing"));
+      }
+    }
+
+    coverFilm.addEventListener("playing", () => coverFilm.classList.add("is-playing"));
+    coverFilm.addEventListener("error", () => coverFilm.classList.remove("is-playing"));
+    reduceMotion.addEventListener("change", syncCoverFilm);
+    document.addEventListener("visibilitychange", syncCoverFilm);
+    syncCoverFilm();
+  </script>
 </body>
 </html>
