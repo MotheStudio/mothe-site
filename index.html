@@ -27,6 +27,7 @@
     <div class="cover-image">
       <img src="media/mothe-lake-cover.jpg" width="1600" height="900" fetchpriority="high"
         data-motion-src="media/mothe-lake-motion.webp"
+        data-motion-mobile-src="media/mothe-lake-motion-mobile.webp"
         alt="A woman sits with a laptop on a floating island surrounded by glowing screens at dusk.">
       <video data-src="media/mothe-lake-cover-hd.mp4" poster="media/mothe-lake-cover.jpg"
         muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
@@ -56,8 +57,15 @@
     const stillImage = coverImage.getAttribute("src");
     const playFilm = document.querySelector(".film-play");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // The 960px crop preserves the 70% focal point up to its native aspect ratio.
+    const useMobileCrop = window.matchMedia("(max-width: 767px) and (orientation: portrait) and (max-aspect-ratio: 8/9)");
     let autoplayTimer;
     let animationUnavailable = false;
+
+    function updateCoverAnimation() {
+      const src = useMobileCrop.matches ? coverImage.dataset.motionMobileSrc : coverImage.dataset.motionSrc;
+      if (coverImage.getAttribute("src") !== src) coverImage.src = src;
+    }
 
     function showCoverAnimation() {
       clearTimeout(autoplayTimer);
@@ -65,12 +73,12 @@
       if (animationUnavailable) {
         playFilm.hidden = Boolean(coverFilm.error);
       } else if (coverImage.getAttribute("src") === stillImage) {
-        coverImage.src = coverImage.dataset.motionSrc;
+        updateCoverAnimation();
       }
     }
 
     coverImage.addEventListener("load", () => {
-      if (coverImage.getAttribute("src") === coverImage.dataset.motionSrc) {
+      if (coverImage.getAttribute("src") !== stillImage) {
         coverFilm.autoplay = false;
         coverFilm.pause();
         coverFilm.hidden = true;
@@ -78,7 +86,11 @@
       }
     });
     coverImage.addEventListener("error", () => {
-      if (coverImage.getAttribute("src") !== coverImage.dataset.motionSrc) return;
+      if (coverImage.getAttribute("src") === coverImage.dataset.motionMobileSrc) {
+        coverImage.src = coverImage.dataset.motionSrc;
+        return;
+      }
+      if (coverImage.getAttribute("src") === stillImage) return;
       animationUnavailable = true;
       coverImage.src = stillImage;
       playFilm.hidden = Boolean(coverFilm.error);
@@ -129,6 +141,9 @@
       showCoverAnimation();
     });
     reduceMotion.addEventListener("change", syncCoverFilm);
+    useMobileCrop.addEventListener("change", () => {
+      if (coverImage.getAttribute("src") !== stillImage) updateCoverAnimation();
+    });
     document.addEventListener("visibilitychange", syncCoverFilm);
     window.addEventListener("pageshow", syncCoverFilm);
     syncCoverFilm();
