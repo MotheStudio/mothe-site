@@ -12,9 +12,9 @@
 <meta property="og:title" content="mothe — Independent digital studio">
 <meta property="og:description" content="Web design, UX/UI, copywriting and AI photography and video. Based in the UK.">
 <meta property="og:url" content="https://mothe.studio/">
-<meta property="og:image" content="https://mothe.studio/media/mothe-lake-cover.jpg">
-<meta property="og:image:width" content="1600">
-<meta property="og:image:height" content="900">
+<meta property="og:image" content="https://mothe.studio/media/mothe-lake-4k.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
 <meta property="og:image:alt" content="A woman sits with a laptop on a floating island surrounded by glowing screens at dusk.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,11 +25,12 @@
 <body>
   <main class="cover" aria-labelledby="studio-name">
     <div class="cover-image">
-      <img src="media/mothe-lake-cover.jpg" width="1600" height="900" fetchpriority="high"
-        data-motion-src="media/mothe-lake-motion.webp"
-        data-motion-mobile-src="media/mothe-lake-motion-mobile.webp"
+      <img src="media/mothe-lake-4k.jpg" width="1920" height="1080" fetchpriority="high"
+        data-motion-src="media/mothe-lake-4k.webp"
+        data-motion-mobile-src="media/mothe-lake-4k-mobile.webp"
         alt="A woman sits with a laptop on a floating island surrounded by glowing screens at dusk.">
-      <video data-src="media/mothe-lake-cover-hd.mp4" poster="media/mothe-lake-cover.jpg"
+      <video data-src="media/mothe-lake-4k.mp4" data-mobile-src="media/mothe-lake-4k-mobile.mp4"
+        poster="media/mothe-lake-4k.jpg"
         muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
     </div>
     <header class="studio">
@@ -57,7 +58,7 @@
     const stillImage = coverImage.getAttribute("src");
     const playFilm = document.querySelector(".film-play");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // The 960px crop preserves the 70% focal point up to its native aspect ratio.
+    // The portrait assets preserve the 70% focal point up to their native aspect ratio.
     const useMobileCrop = window.matchMedia("(max-width: 767px) and (orientation: portrait) and (max-aspect-ratio: 8/9)");
     let autoplayTimer;
     let animationUnavailable = false;
@@ -99,7 +100,8 @@
     function startCoverFilm(autoplay) {
       coverFilm.autoplay = autoplay;
       coverFilm.muted = true;
-      if (!coverFilm.hasAttribute("src")) coverFilm.src = coverFilm.dataset.src;
+      const src = useMobileCrop.matches ? coverFilm.dataset.mobileSrc : coverFilm.dataset.src;
+      if (coverFilm.getAttribute("src") !== src) coverFilm.src = src;
       coverFilm.play().catch((error) => {
         if (error.name === "NotAllowedError") showCoverAnimation();
       });
@@ -142,7 +144,11 @@
     });
     reduceMotion.addEventListener("change", syncCoverFilm);
     useMobileCrop.addEventListener("change", () => {
-      if (coverImage.getAttribute("src") !== stillImage) updateCoverAnimation();
+      if (coverImage.getAttribute("src") !== stillImage) {
+        updateCoverAnimation();
+      } else {
+        syncCoverFilm();
+      }
     });
     document.addEventListener("visibilitychange", syncCoverFilm);
     window.addEventListener("pageshow", syncCoverFilm);
