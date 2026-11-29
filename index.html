@@ -20,14 +20,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="landing.css?v=site-status">
+  <link rel="stylesheet" href="landing.css?v=inline-film">
 </head>
 <body>
   <main class="cover" aria-labelledby="studio-name">
     <div class="cover-image">
       <img src="media/mothe-lake-cover.jpg" width="1600" height="900" fetchpriority="high"
         alt="A woman sits with a laptop on a floating island surrounded by glowing screens at dusk.">
-      <video src="media/mothe-lake-cover-hd.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+      <video data-src="media/mothe-lake-cover-hd.mp4" poster="media/mothe-lake-cover.jpg"
+        muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
     </div>
     <header class="studio">
       <h1 id="studio-name" aria-label="mothe">
@@ -41,29 +42,50 @@
     </header>
     <footer class="contacts" aria-label="Contact">
       <a href="mailto:hello@mothe.studio">hello@mothe.studio</a>
-      <p class="site-status">The site is taking shape.</p>
+      <div class="site-note">
+        <p class="site-status">The site is taking shape.</p>
+        <button class="film-play" type="button" hidden>Play film</button>
+      </div>
       <a href="https://www.instagram.com/mothe.studio">Instagram</a>
     </footer>
   </main>
   <script>
     const coverFilm = document.querySelector(".cover-image video");
+    const playFilm = document.querySelector(".film-play");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+    function startCoverFilm(autoplay) {
+      coverFilm.autoplay = autoplay;
+      coverFilm.muted = true;
+      if (!coverFilm.hasAttribute("src")) coverFilm.src = coverFilm.dataset.src;
+      coverFilm.play().catch((error) => {
+        if (error.name === "NotAllowedError" && !reduceMotion.matches) {
+          playFilm.hidden = false;
+        }
+      });
+    }
+
     function syncCoverFilm() {
-      if (reduceMotion.matches || navigator.connection?.saveData) {
+      if (reduceMotion.matches || document.hidden) {
+        coverFilm.autoplay = false;
         coverFilm.pause();
-        coverFilm.classList.remove("is-playing");
-      } else if (document.hidden) {
-        coverFilm.pause();
-      } else {
-        coverFilm.play().catch(() => coverFilm.classList.remove("is-playing"));
+        if (reduceMotion.matches) playFilm.hidden = true;
+      } else if (navigator.connection?.saveData && !coverFilm.hasAttribute("src")) {
+        playFilm.hidden = false;
+      } else if (!coverFilm.error) {
+        startCoverFilm(true);
       }
     }
 
-    coverFilm.addEventListener("playing", () => coverFilm.classList.add("is-playing"));
-    coverFilm.addEventListener("error", () => coverFilm.classList.remove("is-playing"));
+    playFilm.addEventListener("click", () => startCoverFilm(false));
+    coverFilm.addEventListener("playing", () => { playFilm.hidden = true; });
+    coverFilm.addEventListener("error", () => {
+      coverFilm.hidden = true;
+      playFilm.hidden = true;
+    });
     reduceMotion.addEventListener("change", syncCoverFilm);
     document.addEventListener("visibilitychange", syncCoverFilm);
+    window.addEventListener("pageshow", syncCoverFilm);
     syncCoverFilm();
   </script>
 </body>
