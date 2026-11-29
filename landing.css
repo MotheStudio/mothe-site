@@ -106,11 +106,30 @@ body {
 }
 
 .contacts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: "email status instagram";
+  align-items: center;
+  column-gap: 12px;
   margin-bottom: -12px;
+}
+
+.contacts a:first-child { grid-area: email; justify-self: start; }
+.contacts a:last-child { grid-area: instagram; justify-self: end; }
+
+.site-status {
+  grid-area: status;
+  margin: 0;
+  color: rgb(244 241 234 / .86);
+  text-align: center;
+}
+
+@media (max-width: 479px) {
+  .contacts {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "status status" "email instagram";
+    row-gap: 2px;
+  }
 }
 
 .contacts a {
