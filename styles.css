@@ -289,7 +289,7 @@ body {
 
 
 [hidden] { display: none !important; }
-.phone-only { display: none; }
+.phone-only, .phone-film { display: none; }
 
 .reading-view {
   display: flex;
@@ -486,24 +486,30 @@ main {
   }
   .phone-foot a:active { background: var(--phosphor); color: var(--night); }
 
-  /* Film version: the Nia film fills the screen instead of the still. */
-  .hero[data-phone-bg="film"] { --film-top: calc(env(safe-area-inset-top) + 34vw); background: #333c5c; }
-  .hero[data-phone-bg="film"] .campaign-frame:nth-child(1) {
+  /* Film version: the graded portrait Nia film fills the screen. The darker top under the
+     wordmark and the lower edge are graded into the file itself. */
+  .hero[data-phone-bg="film"] { background: #10131a; }
+  .hero[data-phone-bg="film"] .phone-film {
     position: absolute;
-    z-index: 1;
-    inset: var(--film-top, 0px) 0 0;
+    z-index: 0;
+    inset: 0;
     display: block;
     width: 100%;
-    height: auto;
-    max-height: none;
-    margin: 0;
-    aspect-ratio: auto;
-    background: none;
-    transform: none;
-    object-position: 70% center;
-    /* Feather the top edge into the cloud colour; a seam, not a visible gradient. */
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24%);
-    mask-image: linear-gradient(to bottom, transparent, #000 24%);
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% center;
+  }
+  /* Film grain, as in the brand book. */
+  .hero[data-phone-bg="film"]::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 120px;
+    mix-blend-mode: overlay;
+    opacity: .28;
+    pointer-events: none;
   }
 
   @media (orientation: landscape) and (max-height: 500px) {
