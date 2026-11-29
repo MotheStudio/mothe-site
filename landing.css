@@ -85,6 +85,15 @@ body {
 .wordmark { display: block; width: 100%; height: auto; fill: currentColor; }
 .studio p { margin: 0; }
 
+@media (min-width: 768px), (orientation: landscape) {
+  .studio-services {
+    position: absolute;
+    top: max(var(--edge), env(safe-area-inset-top));
+    right: max(var(--edge), env(safe-area-inset-right));
+    text-align: right;
+  }
+}
+
 .contacts {
   display: flex;
   flex-wrap: wrap;
