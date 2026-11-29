@@ -137,7 +137,21 @@ body {
   scroll-snap-align: center;
 }
 
-.campaign-film { position: relative; overflow: hidden; }
+.campaign-film { position: relative; overflow: hidden; isolation: isolate; }
+
+/* Fine monochrome grain, like the adjoining campaign photographs.
+   Static texture avoids flicker and leaves the original video files untouched. */
+.campaign-film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("media/film-grain.svg") repeat;
+  background-size: 192px 192px;
+  mix-blend-mode: overlay;
+  opacity: .3;
+}
 
 .campaign-video {
   position: absolute;
@@ -150,6 +164,7 @@ body {
 }
 
 .film-toggle {
+  display: none;
   position: absolute;
   z-index: 1;
   right: 10px;
@@ -167,6 +182,9 @@ body {
   touch-action: manipulation;
 }
 
+/* Only offer Play when needed; never show a pause label over a running film. */
+.film-toggle[hidden] { display: none; }
+.film-toggle:not([hidden]) { display: block; }
 .film-toggle:hover { background: var(--night); }
 .film-toggle:focus-visible { outline: 2px solid var(--phosphor); outline-offset: -4px; }
 
