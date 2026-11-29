@@ -62,12 +62,10 @@ body {
 .cover-image video {
   position: absolute;
   inset: 0;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
 }
 
-.cover-image video.is-playing { opacity: 1; }
+.cover-image video[hidden] { display: none; }
 
 .cover::before {
   z-index: -1;
@@ -117,18 +115,37 @@ body {
 .contacts a:first-child { grid-area: email; justify-self: start; }
 .contacts a:last-child { grid-area: instagram; justify-self: end; }
 
-.site-status {
+.site-note {
   grid-area: status;
+  display: grid;
+  justify-items: center;
+}
+
+.site-status {
   margin: 0;
   color: rgb(244 241 234 / .86);
-  text-align: center;
+}
+
+.film-play {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 @media (max-width: 479px) {
   .contacts {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas: "status status" "email instagram";
-    row-gap: 2px;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    grid-template-areas: "status email instagram";
+    column-gap: 10px;
+    margin-bottom: -4px;
+  }
+
+  .site-note {
+    justify-items: start;
   }
 }
 
@@ -140,12 +157,12 @@ body {
   text-decoration: none;
 }
 
-.contacts a:focus-visible {
+.contacts :is(a, button):focus-visible {
   outline: 1px solid var(--paper);
   outline-offset: 3px;
 }
 
-.contacts a:hover { color: var(--phosphor); }
+.contacts :is(a, button):hover { color: var(--phosphor); }
 
 @media (max-width: 767px) and (orientation: portrait) {
   .studio { width: 100%; display: block; }
