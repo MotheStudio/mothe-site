@@ -168,7 +168,12 @@ body {
   .studio { width: 100%; display: block; }
   .studio h1 { margin-bottom: 12px; }
   .studio .wordmark { width: min(84%, 400px); }
-  .cover-image :is(img, video) { object-position: 70% 50%; }
+  .cover-image { overflow: hidden; }
+  .cover-image :is(img, video) {
+    object-position: 70% 50%;
+    transform: scale(1.09);
+    transform-origin: 65% top;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
