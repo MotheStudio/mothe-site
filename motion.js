@@ -9,11 +9,12 @@ const showPhotos = reading.querySelector("[data-show-photos]");
 const lines = reading.querySelectorAll(".manifesto-line");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const mobileLayout = window.matchMedia("(max-width: 767px), (max-height: 500px) and (pointer: coarse)");
+const gallery = hero.querySelector(".gallery");
+const galleryCount = hero.querySelector(".gallery-count");
+const frames = [...gallery.querySelectorAll(".campaign-frame")];
 const visibleFilms = new Set();
 const filmStates = new Map();
 
-const panFrame = films[0].closest(".campaign-film");
-let revealTargets = [...scene.querySelectorAll(".manifesto, .campaign-frame, .frame-note, .cta-display")];
 let frame = 0;
 let viewFrame = 0;
 let openingTimer;
@@ -127,12 +128,11 @@ function range(progress, start, end) {
 function render() {
   frame = 0;
   if (mobileLayout.matches) {
+    // Phones show a single screen: wordmark, a gallery to swipe, and the studio line.
     hero.inert = false;
-    reading.inert = false;
+    reading.inert = true;
     filmsVisible = true;
     updatePlayback();
-    panFilm();
-    revealOnScroll();
     return;
   }
 
@@ -166,28 +166,6 @@ function render() {
   if (focusTarget) focusTarget.focus({ preventScroll: true });
 }
 
-// On phones the wide Nia film sits in a tall frame and pans as the page scrolls.
-function panFilm() {
-  if (reducedMotion.matches) {
-    panFrame.style.removeProperty("--pan");
-    return;
-  }
-  const box = panFrame.getBoundingClientRect();
-  const progress = range((window.innerHeight - box.top) / (window.innerHeight + box.height), 0, 1);
-  panFrame.style.setProperty("--pan", `${38 + 34 * progress}%`);
-}
-
-function revealOnScroll() {
-  if (!revealTargets.length) return;
-  const line = window.innerHeight * 0.88;
-  revealTargets = revealTargets.filter((element) => {
-    // The transform offset is part of the rect, so measure the untransformed position.
-    if (element.getBoundingClientRect().top - 24 > line) return true;
-    element.classList.add("is-seen");
-    return false;
-  });
-}
-
 function scheduleRender() {
   if (!frame) frame = requestAnimationFrame(render);
 }
@@ -203,12 +181,7 @@ function cancelViewChange() {
 
 function goToView(position) {
   cancelViewChange();
-  if (mobileLayout.matches) {
-    (position ? reading.querySelector(".manifesto") : hero.querySelector(".site-header")).scrollIntoView({
-      behavior: reducedMotion.matches ? "instant" : "smooth", block: "start"
-    });
-    return;
-  }
+  if (mobileLayout.matches) return;
   const from = window.scrollY;
   const target = from + experience.getBoundingClientRect().top + travel.offsetHeight * position;
   if (reducedMotion.matches) {
@@ -226,10 +199,38 @@ function goToView(position) {
   viewFrame = requestAnimationFrame(step);
 }
 
-experience.classList.add("is-interactive");
+// Phones have no film button: a tap on a film pauses or plays it.
+// The same tap starts a film when autoplay is refused (Low Power Mode).
+for (const film of films) {
+  film.closest(".campaign-film").addEventListener("click", (event) => {
+    if (!mobileLayout.matches || event.target.closest("button, a")) return;
+    const state = filmStates.get(film);
+    if (!film.paused) {
+      state.userPaused = true;
+      film.pause();
+    } else {
+      state.userPaused = false;
+      state.userStarted = true;
+      state.blocked = false;
+      visibleFilms.add(film);
+      startFilm(film, true);
+    }
+  });
+}
 
-// Phone scroll reveals; render() marks each piece once it enters the screen.
-experience.classList.add("has-reveals");
+// Phone gallery counter: the frame nearest the left edge is the current one.
+function updateCount() {
+  const edge = gallery.getBoundingClientRect().left;
+  let current = 0;
+  frames.forEach((item, index) => {
+    if (item.getBoundingClientRect().left - edge < item.offsetWidth / 2) current = index;
+  });
+  if (gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 2) current = frames.length - 1;
+  galleryCount.textContent = `0${current + 1} / 0${frames.length}`;
+}
+gallery.addEventListener("scroll", updateCount, { passive: true });
+
+experience.classList.add("is-interactive");
 hero.hidden = false;
 showPhotos.hidden = false;
 showIdea.addEventListener("click", () => goToView(1));

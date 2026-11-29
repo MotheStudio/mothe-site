@@ -289,7 +289,7 @@ body {
 
 
 [hidden] { display: none !important; }
-.mobile-only { display: none; }
+.phone-only { display: none; }
 
 .reading-view {
   display: flex;
@@ -386,322 +386,119 @@ main {
   .scene .gallery { overflow: visible; }
 }
 
-/* Phones use document flow, not a viewport-height desktop scene.
+/* Phones: one screen, no page scroll. Text on top, the campaign to swipe in the middle,
+   text below. It repeats the desktop opening: staggered frames that rise into the wordmark.
    Keep this query in sync with mobileLayout in motion.js. */
 @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
-  :root { --gutter: 16px; }
+  :root { --gutter: 12px; --edge: 20px; }
 
-  .experience.is-interactive .scene {
-    position: relative;
-    display: flex;
-    flex-direction: column;
+  body:has(.experience.is-interactive) { overflow: hidden; }
+  .experience.is-interactive {
+    height: 100svh;
+    height: 100dvh;
+    overflow: hidden;
   }
+  .experience.is-interactive .scene { position: relative; height: 100%; }
+  .experience.is-interactive .scene-travel,
+  .experience.is-interactive .reading-view,
+  .experience.is-interactive .view-toggle,
+  .experience.is-interactive .film-toggle { display: none; }
 
-  .experience.is-interactive .scene-travel { display: none; }
+  .phone-only { display: block; }
 
   .scene .hero {
-    position: relative;
-    inset: auto;
-    order: -1;
-    display: flex;
-    flex-direction: column;
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 48px auto minmax(0, 1fr) auto;
     gap: 0;
     width: 100%;
-    height: auto;
+    height: 100%;
     min-height: 0;
-    padding-bottom: 0;
+    padding: env(safe-area-inset-top) 0 max(16px, env(safe-area-inset-bottom));
     visibility: visible;
-    overflow: visible;
+    overflow: hidden;
     background: var(--night);
   }
 
-  .site-header { min-height: 64px; gap: 16px; }
+  .site-header,
+  .masthead p,
+  .gallery-count {
+    font: 400 12px/1.4 "DM Mono", ui-monospace, monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .site-header { grid-column: 1 / -1; min-height: 0; margin-inline: var(--edge); }
+  .site-header .phone-only { color: var(--smoke); }
+  .site-header a { text-decoration: none; }
   .scene .site-header, .scene .masthead { opacity: 1; transform: none; }
 
-  .masthead {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    margin: 24px 0 32px;
-  }
-
+  .masthead { display: contents; }
   .masthead h1 {
-    grid-column: 1;
-    width: 100%;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: auto;
     height: auto;
+    margin: 6px var(--edge) 0;
     aspect-ratio: 533.67 / 160;
   }
-
   .masthead p {
     grid-column: 1;
-    justify-self: end;
-    font-size: 13px;
-    line-height: 1.3;
+    grid-row: 4;
+    align-self: end;
+    margin: 16px 0 0 var(--edge);
+  }
+  .gallery-count {
+    grid-column: 2;
+    grid-row: 4;
+    align-self: end;
+    margin: 0 var(--edge) 0 0;
+    color: var(--smoke);
   }
 
+  /* The row starts under the wordmark and rises into it, as on desktop. */
   .scene .gallery {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    gap: 24px;
-    margin: 0;
-    overflow: visible;
-    scroll-snap-type: none;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    container-type: size;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gutter);
+    min-width: 0;
+    min-height: 0;
+    margin: calc(-1 * min(7vw, 4svh)) 0 0;
+    padding-inline: var(--edge);
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
     transform: none;
   }
+  .scene .gallery::-webkit-scrollbar { display: none; }
 
   .gallery .campaign-frame {
-    grid-column: 1;
-    width: 100%;
-    height: auto;
+    flex: none;
+    width: min(74cqw, (100cqh - var(--frame-offset)) * .8);
+    height: calc(100cqh - var(--frame-offset));
     max-height: none;
-    margin: 0;
+    margin: var(--frame-offset) 0 0;
+    aspect-ratio: auto;
+    scroll-snap-align: start;
     transform: none;
   }
+  .gallery .campaign-frame:nth-child(1) { --frame-offset: min(15vw, 9svh); object-position: 70% center; }
+  .gallery .campaign-frame:nth-child(2) { --frame-offset: 0px; }
+  .gallery .campaign-frame:nth-child(3) { --frame-offset: min(10vw, 6svh); }
+  .gallery .campaign-frame:nth-child(4) { --frame-offset: min(22vw, 13svh); object-position: 62% center; }
 
-  /* Show the complete video composition instead of enlarging a narrow crop. */
-  .gallery .campaign-film { aspect-ratio: 3856 / 2148; }
-  .gallery .campaign-frame:nth-child(2) { aspect-ratio: 4 / 5; }
-  .gallery .campaign-frame:nth-child(4) {
-    justify-self: end;
-    width: 78%;
-    aspect-ratio: 1;
+  @media (orientation: landscape) and (max-height: 500px) {
+    .scene .hero { grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); grid-template-rows: 44px auto minmax(0, 1fr); }
+    .masthead h1 { grid-column: 1; margin-right: 0; }
+    .masthead p { grid-row: 3; align-self: start; }
+    .gallery-count { display: none; }
+    .scene .gallery { grid-column: 2; grid-row: 2 / -1; margin-top: 0; }
   }
-
-  .experience.is-interactive .reading-view {
-    min-height: 0;
-    margin-top: 56px;
-    opacity: 1;
-  }
-
-  .reading-view main { padding-top: 0; }
-  .reading-header { border-top: 1px solid #373630; padding-top: 12px; }
-  .reading-content { gap: 40px; margin: 24px auto 40px; padding: 0 20px; }
-  .manifesto h2 { font-size: clamp(24px, 7.2vw, 52px); }
-  .manifesto-line { white-space: normal; }
-  .manifesto-line + .manifesto-line { margin-top: .18em; }
-  .scene .manifesto-line { opacity: 1; clip-path: none; transform: none; }
-  .launch { grid-column: 1 / -1; }
-  .site-footer { gap: 8px; }
-}
-
-/* ───────── Phone art direction ─────────
-   One scroll: full-screen opening, manifesto, staggered campaign, call to action.
-   Wrappers dissolve so sections from both desktop views can be re-ordered. */
-@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
-  :root { --edge: max(20px, env(safe-area-inset-left)); --edge-end: max(20px, env(safe-area-inset-right)); }
-
-  html, body { overflow-x: clip; }
-
-  .mobile-only { display: block; }
-  .mono-label {
-    margin: 0;
-    color: var(--smoke);
-    font: 400 12px/1.3 "DM Mono", ui-monospace, monospace;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-
-  .experience.is-interactive .scene { display: flex; flex-direction: column; }
-  .experience.is-interactive :is(.hero, .reading-view, main, .reading-content, .gallery) { display: contents; }
-  .experience.is-interactive :is(.reading-header, .view-toggle) { display: none; }
-
-  /* 1. Opening screen */
-  .experience.is-interactive .site-header {
-    order: 1;
-    min-height: 56px;
-    margin: env(safe-area-inset-top) var(--edge-end) 0 var(--edge);
-    font: 400 12px/1.3 "DM Mono", ui-monospace, monospace;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-  .site-header a { text-decoration: none; }
-
-  .experience.is-interactive .masthead {
-    order: 2;
-    display: block;
-    margin: 8px var(--edge-end) 0 var(--edge);
-  }
-  .masthead p {
-    display: flex;
-    justify-content: space-between;
-    justify-self: stretch;
-    gap: 16px;
-    margin: 14px 0 16px;
-    color: var(--mist);
-    font: 400 clamp(9px, 2.8vw, 12px)/1.3 "DM Mono", ui-monospace, monospace;
-    letter-spacing: .06em;
-    white-space: nowrap;
-    text-transform: uppercase;
-  }
-  .masthead p br { display: none; }
-
-  .experience.is-interactive .gallery .campaign-frame { justify-self: auto; }
-
-  .experience.is-interactive .gallery .campaign-frame:nth-child(3) {
-    order: 3;
-    width: 100%;
-    /* Fills what is left of the first screen: header 56 + wordmark + tagline. */
-    height: calc(100svh - env(safe-area-inset-top) - 56px - 8px - (100vw - 40px) * .2998 - 46px);
-    min-height: 280px;
-    aspect-ratio: auto;
-    object-position: 50% center;
-  }
-
-  .film-note {
-    position: absolute;
-    z-index: 1;
-    left: var(--edge);
-    bottom: max(18px, env(safe-area-inset-bottom));
-    display: grid;
-    gap: 4px;
-    color: var(--paper);
-  }
-
-  .film-toggle {
-    right: var(--edge-end);
-    bottom: max(12px, env(safe-area-inset-bottom));
-    min-width: 0;
-    padding: 8px 12px;
-    border-radius: 0;
-    border-color: rgb(244 241 234 / 55%);
-    background: rgb(20 20 18 / 72%);
-    font: 400 11px/1 "DM Mono", ui-monospace, monospace;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-
-  /* Film grain over the films: part of the system, and it hides soft compression. */
-  .campaign-film::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-    background-size: 110px;
-    mix-blend-mode: overlay;
-    opacity: .22;
-    pointer-events: none;
-  }
-
-  /* 2. Manifesto */
-  .experience.is-interactive .manifesto {
-    order: 4;
-    margin: 96px var(--edge-end) 96px var(--edge);
-  }
-  .section-label {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 24px;
-    padding-top: 12px;
-    border-top: 1px solid #373630;
-  }
-  .manifesto h2 {
-    font-size: clamp(34px, 10.4vw, 56px);
-    line-height: 1.02;
-    letter-spacing: -.05em;
-  }
-  .manifesto-line + .manifesto-line { margin-top: .5em; }
-
-  /* 3. Campaign, staggered like the selected work on desktop */
-  .experience.is-interactive .gallery .campaign-frame:nth-child(2) {
-    order: 5;
-    width: calc(100% - var(--edge-end));
-    aspect-ratio: 4 / 5;
-    object-position: 50% center;
-  }
-  .frame-note {
-    display: flex;
-    justify-content: space-between;
-    margin: 10px var(--edge-end) 0 var(--edge);
-  }
-  .frame-note--still { order: 6; }
-
-  .experience.is-interactive .gallery .campaign-frame:nth-child(1) {
-    order: 7;
-    align-self: flex-end;
-    width: calc(100% - var(--edge));
-    margin-top: 72px;
-    aspect-ratio: 4 / 5;
-  }
-  .gallery .campaign-frame:nth-child(1) .campaign-video { object-position: var(--pan, 62%) center; }
-  .frame-note--film { order: 8; }
-
-  .experience.is-interactive .gallery .campaign-frame:nth-child(4) {
-    order: 9;
-    align-self: flex-start;
-    width: 68%;
-    margin: 72px 0 0 var(--edge);
-    aspect-ratio: 1;
-  }
-  .frame-note--key { order: 10; width: calc(68% - 0px); margin-right: 0; }
-
-  /* 4. Call to action */
-  .experience.is-interactive .launch {
-    order: 11;
-    margin: 120px var(--edge-end) 64px var(--edge);
-  }
-  .launch .cta-display {
-    margin: 0 0 40px;
-    font-size: clamp(52px, 16.4vw, 88px);
-    line-height: .94;
-    letter-spacing: -.055em;
-  }
-  .launch h2, .launch p:not(.cta-display) { font-size: 17px; line-height: 1.5; color: var(--mist); }
-  .launch h2 { margin-bottom: 0; }
-  .launch-links { display: grid; gap: 12px; margin-top: 32px; }
-  .launch-links a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 56px;
-    padding: 0 20px;
-    border: 1px solid var(--paper);
-    font: 500 13px/1 "DM Mono", ui-monospace, monospace;
-    letter-spacing: .08em;
-    text-decoration: none;
-    text-transform: uppercase;
-    transition: background-color 240ms ease-out, color 240ms ease-out;
-  }
-  .launch-links a::after { content: ""; width: 8px; height: 8px; background: currentColor; }
-  .launch-links a:first-child { background: var(--paper); color: var(--night); }
-  .launch-links a:active { background: var(--phosphor); border-color: var(--phosphor); color: var(--night); }
-
-  .experience.is-interactive .site-footer {
-    order: 12;
-    margin-inline: var(--edge) var(--edge-end);
-    font: 400 12px/1.3 "DM Mono", ui-monospace, monospace;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-}
-
-/* Scroll reveals, phones only. Text jumps in like a selection; pictures open upward. */
-@media (prefers-reduced-motion: no-preference) and (max-width: 767px),
-  (prefers-reduced-motion: no-preference) and (max-height: 500px) and (pointer: coarse) {
-  .has-reveals .manifesto-line { visibility: hidden; }
-  .has-reveals .manifesto.is-seen .manifesto-line {
-    visibility: visible;
-    transition: visibility 0s linear calc(var(--i) * 140ms);
-  }
-  .manifesto-line:nth-child(1) { --i: 0; }
-  .manifesto-line:nth-child(2) { --i: 1; }
-  .manifesto-line:nth-child(3) { --i: 2; }
-  .has-reveals .manifesto mark { background-color: transparent; color: inherit; }
-  .has-reveals .manifesto.is-seen mark {
-    background-color: var(--phosphor);
-    color: var(--night);
-    transition: background-color 0s linear 640ms, color 0s linear 640ms;
-  }
-
-  .has-reveals .gallery .campaign-frame:not(:nth-child(3)),
-  .has-reveals .cta-display {
-    clip-path: inset(100% 0 0);
-    transform: translateY(24px);
-    transition: clip-path 900ms cubic-bezier(.2, .7, .1, 1), transform 900ms cubic-bezier(.2, .7, .1, 1);
-  }
-  .has-reveals .gallery .campaign-frame.is-seen:not(:nth-child(3)),
-  .has-reveals .cta-display.is-seen { clip-path: inset(0); transform: none; }
-
-  .has-reveals :is(.frame-note, .section-label) { opacity: 0; transition: opacity 400ms ease-out 300ms; }
-  .has-reveals :is(.frame-note, .section-label).is-seen,
-  .has-reveals .manifesto.is-seen .section-label { opacity: 1; }
 }
