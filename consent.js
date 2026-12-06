@@ -68,7 +68,7 @@
   banner.setAttribute("aria-label", "Cookie preferences");
   banner.hidden = true;
   banner.innerHTML = `
-    <p class="consent-text">We’d like to use analytics cookies (Google Analytics and Microsoft Clarity) to understand how the site is used. They stay off unless you accept. <a href="privacy.html">Privacy &amp; cookies</a></p>
+    <p class="consent-text">We’d like to use analytics cookies to understand how the site is used. They stay off unless you accept. <a href="privacy.html">Privacy &amp; cookies</a></p>
     <div class="consent-actions">
       <button type="button" data-consent="reject">Reject</button>
       <button type="button" data-consent="accept">Accept</button>
