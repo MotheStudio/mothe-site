@@ -112,8 +112,8 @@ body {
   margin-bottom: -12px;
 }
 
-.contacts a:first-child { grid-area: email; justify-self: start; }
-.contacts a:last-child { grid-area: instagram; justify-self: end; }
+.contacts > a:first-child { grid-area: email; justify-self: start; }
+.contacts > a:last-child { grid-area: instagram; justify-self: end; }
 
 .site-note {
   grid-area: status;
@@ -181,7 +181,10 @@ body {
 }
 
 .cookie-settings {
+  display: inline-flex;
+  align-items: center;
   min-height: 32px;
+  text-decoration: none;
   padding: 0;
   border: 0;
   background: transparent;
@@ -249,3 +252,10 @@ body {
   .consent-actions { flex: 1 1 100%; }
   .consent-actions button { flex: 1; }
 }
+
+.contacts .cookie-settings {
+  min-height: 32px;
+  color: rgb(244 241 234 / .6);
+}
+
+.contacts .cookie-settings:hover { color: var(--phosphor); }
