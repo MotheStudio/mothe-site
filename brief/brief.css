@@ -267,7 +267,9 @@ h1:focus { outline: 0; }
 @supports (line-height: 1lh) { .rich ol li::before { top: .25em; line-height: 1lh; } }
 .rich b { font-weight: 500; color: var(--paper); }
 
-.lead { margin-top: 32px; color: var(--mist); }
+/* Heading to text is 32px in the system; the highlight block hangs 0.16em below the
+   baseline box, so the gap is measured from the block: 48px keeps the 8px rhythm. */
+.lead { margin-top: 48px; color: var(--mist); }
 .lead p:first-child { color: var(--paper); font-size: clamp(20px, 2vw, 24px); line-height: 1.45; }
 
 .items { display: grid; gap: 72px; margin-top: 72px; counter-reset: q; }
