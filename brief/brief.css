@@ -197,6 +197,17 @@ a:hover { background: var(--phosphor); color: var(--night); text-decoration-colo
 
 .steps { margin-bottom: 56px; }
 
+/* A tablet or a narrow window: the same row with more air, each light beside its number, a rule under the row. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .steps ol { gap: 36px; margin: 36px calc(-1 * var(--edge)) 0 0; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .steps button { grid-template-columns: auto auto auto; align-items: center; gap: 12px; padding: 6px 0; }
+  .steps .t { font-size: 16px; }
+  .steps .light { grid-column: auto; order: -1; }
+  .saved-at { margin-top: 24px; }
+  .legend { margin-top: 14px; }
+  .steps { margin-bottom: 72px; }
+}
+
 @media (min-width: 1024px) {
   .steps { margin: 6px 0 0; }
   .steps ol { display: grid; gap: 0; margin: 40px 0 0; padding-right: 0; overflow: visible; border-top: 1px solid var(--line); }
