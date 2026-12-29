@@ -47,7 +47,10 @@ body {
   inset: 0;
   content: "";
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.025'/%3E%3C/svg%3E");
+  /* Film grain over the photo and the video, the same texture as on the brief. */
+  opacity: .5;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch' seed='17'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='192' height='192' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 .cover-image :is(img, video) {
@@ -106,24 +109,19 @@ body {
 .contacts {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  grid-template-areas: "email status instagram";
+  grid-template-areas: "email instagram privacy";
   align-items: center;
   column-gap: 12px;
   margin-bottom: -12px;
 }
 
 .contacts > a:first-child { grid-area: email; justify-self: start; }
-.contacts > a:last-child { grid-area: instagram; justify-self: end; }
+.contacts > a:last-child { grid-area: privacy; justify-self: end; }
 
 .site-note {
-  grid-area: status;
+  grid-area: instagram;
   display: grid;
   justify-items: center;
-}
-
-.site-status {
-  margin: 0;
-  color: rgb(244 241 234 / .86);
 }
 
 .film-play {
@@ -138,14 +136,10 @@ body {
 
 @media (max-width: 479px) {
   .contacts {
-    grid-template-columns: minmax(0, 1fr) max-content max-content;
-    grid-template-areas: "status email instagram";
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
     column-gap: 10px;
     margin-bottom: -4px;
-  }
-
-  .site-note {
-    justify-items: start;
   }
 }
 
@@ -253,9 +247,3 @@ body {
   .consent-actions button { flex: 1; }
 }
 
-.contacts .cookie-settings {
-  min-height: 32px;
-  color: rgb(244 241 234 / .6);
-}
-
-.contacts .cookie-settings:hover { color: var(--phosphor); }

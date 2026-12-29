@@ -27,7 +27,6 @@
       sending: "Sending…",
       saved: "Your answers are saved as a draft in this browser. You can close the page and come back later.",
       notSaved: "This browser doesn’t save drafts. Please finish the brief without closing the page.",
-      privacy: ["We use your answers only to prepare your project. ", "Privacy policy"],
       required: "One answer needed here",
       requiredChoice: "One choice needed here",
       otherEmpty: "Your own answer goes here",
@@ -74,7 +73,6 @@
       sending: "Αποστολή…",
       saved: "Οι απαντήσεις σας αποθηκεύονται ως πρόχειρο σε αυτόν τον browser. Μπορείτε να κλείσετε τη σελίδα και να συνεχίσετε αργότερα.",
       notSaved: "Αυτός ο browser δεν αποθηκεύει πρόχειρα. Ολοκληρώστε το ερωτηματολόγιο χωρίς να κλείσετε τη σελίδα.",
-      privacy: ["Χρησιμοποιούμε τις απαντήσεις σας μόνο για να ετοιμάσουμε το έργο σας. ", "Πολιτική απορρήτου (στα αγγλικά)"],
       required: "Απαντήστε σε αυτή την ερώτηση.",
       requiredChoice: "Επιλέξτε μια απάντηση.",
       otherEmpty: "Γράψτε τη δική σας απάντηση.",
@@ -834,14 +832,15 @@
         state.page ? el("button", { type: "button", className: "btn", onclick: () => goTo(state.page - 1) }, ui().back) : null,
         el("button", { type: "submit", className: "btn main" }, last ? ui().send : ui().next)),
       el("p", { className: "status", id: "form-status", role: "status" }),
-      el("p", { className: "saved" }, canSave ? ui().saved : ui().notSaved),
-      last ? el("p", { className: "privacy" }, ui().privacy[0], el("a", { href: "../privacy.html", target: "_blank", rel: "noopener" }, ui().privacy[1])) : null);
+      el("p", { className: "saved" }, canSave ? ui().saved : ui().notSaved));
 
     return el("div", { className: "layout" }, steps, form);
   }
 
   function render(moved = false) {
     root.lang = lang;
+    const policy = document.getElementById("foot-privacy");
+    if (policy) policy.textContent = lang === "el" ? "Πολιτική απορρήτου" : "Privacy policy";
     document.querySelectorAll(".langs button").forEach((button) => {
       button.disabled = false;
       button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
