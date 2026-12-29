@@ -1,4 +1,4 @@
-/* Client brief, set in the mothe design system: Night page with grain, Grotesk
+/* Client brief, set in the mothe design system: Night page, Grotesk
    speaks, mono labels, square corners, Phosphor only as a selection. */
 
 :root {
@@ -38,18 +38,6 @@ body {
 }
 
 @media (min-width: 768px) { body { font-size: 18px; } }
-
-/* Film grain over the flat Night. */
-body::before {
-  position: fixed;
-  z-index: 5;
-  inset: 0;
-  content: "";
-  pointer-events: none;
-  opacity: .07;
-  mix-blend-mode: screen;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch' seed='17'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='192' height='192' filter='url(%23g)'/%3E%3C/svg%3E");
-}
 
 ::selection { background: var(--phosphor); color: var(--night); }
 
