@@ -778,7 +778,7 @@
     if (!/[.?!…]$/.test(before + word + after)) after += ".";
     return el("h1", { tabindex: "-1" }, before,
       word ? el("span", { className: "hl" }, [...word].map((letter) => el("span", {}, letter))) : null,
-      after);
+      word && /^[.?!…]/.test(after) ? el("span", { className: "stop" }, after) : after);
   }
 
   // The selection runs over the word letter by letter, like a real one.
