@@ -18,6 +18,7 @@
       optional: "optional",
       left: (n) => `${n} to answer`,
       complete: "complete",
+      photo: "A woman in a field at dusk holds a glowing green box with the letter m. Moths fly towards the light.",
       draftAt: (time) => `Draft saved ${time}`,
       next: "Next",
       back: "Back",
@@ -59,6 +60,7 @@
       optional: "προαιρετικό",
       left: (n) => (n === 1 ? "Λείπει 1" : `Λείπουν ${n}`),
       complete: "ολοκληρώθηκε",
+      photo: "Μια γυναίκα σε ένα χωράφι το σούρουπο κρατά ένα φωτεινό πράσινο κουτί με το γράμμα m. Νυχτοπεταλούδες πετούν προς το φως.",
       draftAt: (time) => `Αποθηκεύτηκε ${time}`,
       next: "Επόμενο",
       back: "Πίσω",
@@ -681,7 +683,8 @@
     if (view.name === "loading") content = el("p", { className: "loading", role: "status" }, ui().loading);
     else if (view.name === "noKey") content = notice(...ui().noKey);
     else if (view.name === "failed") content = notice(...ui().failed, el("button", { type: "button", className: "btn main", onclick: start }, ui().retry));
-    else if (view.name === "thanks") content = notice(ui().thanks, tr(config.brief.thanks), el("p", { className: "sign" }, "mothe, after dark."));
+    else if (view.name === "thanks") content = el("div", { className: "sent" }, notice(ui().thanks, tr(config.brief.thanks)),
+      el("figure", { className: "frame" }, el("img", { src: "thanks.webp", alt: ui().photo, width: 1200, height: 1490, decoding: "async" })));
     else content = drawForm();
     app.classList.toggle("moved", moved);
     app.replaceChildren(content);
