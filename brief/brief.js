@@ -286,6 +286,12 @@
     return box;
   }
 
+  // A long answer starts as one line, the same height as a short one, and grows with the text.
+  function grow(field) {
+    field.style.height = "auto";
+    field.style.height = `${field.scrollHeight + 1}px`;
+  }
+
   function textQuestion(question) {
     const long = question.t === "long";
     const field = el(long ? "textarea" : "input", {
@@ -293,13 +299,13 @@
       id: `f-${question.id}`,
       name: question.id,
       type: long ? undefined : question.email ? "email" : { short: "text", link: "url" }[question.t],
-      rows: long ? 3 : undefined,
+      rows: long ? 1 : undefined,
       maxLength: 5000,
       placeholder: question.t === "link" ? "https://" : undefined,
       autocomplete: question.id === "name" ? "name" : question.email ? "email" : "off",
       "aria-describedby": question.hint ? `${question.id}-hint` : undefined,
       "aria-required": question.req ? "true" : undefined,
-      oninput: () => answer(question, field.value),
+      oninput: () => { answer(question, field.value); if (long) grow(field); },
     });
     field.value = state.answers[question.id] || "";
     return el("div", { className: "q", "data-q": question.id }, el("label", { for: field.id }, title(question)), hint(question), field);
@@ -863,6 +869,7 @@
     app.classList.toggle("moved", moved);
     app.replaceChildren(content);
     if (view.name === "form") {
+      app.querySelectorAll("textarea.field").forEach(grow);
       lights();
       // On a phone the chapters are one row that scrolls sideways: keep the open one in view.
       const row = app.querySelector(".steps ol");
