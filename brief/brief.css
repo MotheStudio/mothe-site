@@ -212,6 +212,10 @@ a:hover { background: var(--phosphor); color: var(--night); text-decoration-colo
   .saved-at.only-phone { display: block; min-height: 0; margin-top: 64px; }
   .saved-at.only-phone + .saved { margin-top: 8px; }
   .steps { margin-bottom: 48px; }
+  /* The lights stay in view: the header sticks with a negative offset, so only its last row is left on screen. */
+  .steps { position: sticky; z-index: 4; top: var(--stuck, 0); margin-inline: calc(-1 * var(--edge)); padding: 0 var(--edge) 10px; background: var(--night); }
+  .q { scroll-margin-top: 88px; }
+  .nav .btn.main { flex: 1; }
 }
 
 /* A tablet or a narrow window: the same row with more air, each light beside its number, a rule under the row. */

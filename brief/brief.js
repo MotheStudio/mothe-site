@@ -672,6 +672,16 @@
   }
 
   // A chapter's light is on once it has been opened and nothing in it is missing.
+  // On a phone the row of lights stays at the top while the page scrolls. The header above it scrolls away,
+  // so the sticky offset is the height of everything in the header that sits above the row.
+  function stick() {
+    const nav = app.querySelector(".steps");
+    const row = nav?.querySelector("ol");
+    if (row) nav.style.setProperty("--stuck", `${8 - (row.getBoundingClientRect().top - nav.getBoundingClientRect().top)}px`);
+  }
+  // The header's height changes when a font arrives or the screen turns, and the form is drawn again on every chapter.
+  const watch = new ResizeObserver(stick);
+
   function lights() {
     app.querySelectorAll(".steps li").forEach((item, index) => {
       const left = missing(config.brief.pages[index]);
@@ -874,10 +884,13 @@
     if (view.name === "form") {
       app.querySelectorAll("textarea.field").forEach(grow);
       lights();
-      // On a phone the chapters are one row that scrolls sideways: keep the open one in view.
+      // On a tablet the chapters are one row that scrolls sideways: keep the open one in view.
       const row = app.querySelector(".steps ol");
       const open = row.querySelector("[aria-current]").parentElement;
       row.scrollLeft = open.offsetLeft - row.offsetLeft - (row.clientWidth - open.offsetWidth) / 2;
+      stick();
+      watch.disconnect();
+      watch.observe(app.querySelector(".steps"));
     }
     select(app.querySelector(".hl"), moved || fresh);
     if (view.name !== "loading") fresh = false;
