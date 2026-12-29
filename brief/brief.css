@@ -145,7 +145,7 @@ a:hover { background: var(--phosphor); color: var(--night); text-decoration-colo
 /* Steps: every chapter is open. Its light comes on when nothing is missing. */
 
 .steps .label { color: var(--smoke); }
-.steps .client { margin-top: 12px; font-size: 20px; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; }
+.steps .client { font-size: 20px; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; }
 .steps .what { color: var(--mist); font-size: 16px; line-height: 1.4; }
 /* On a phone the chapters are one row with their names. It scrolls sideways and runs off the right edge. */
 .steps ol { display: flex; gap: 14px; margin: 28px calc(-1 * var(--edge)) 0 -6px; padding-right: var(--edge); overflow-x: auto; list-style: none; scrollbar-width: none; }
@@ -196,6 +196,7 @@ a:hover { background: var(--phosphor); color: var(--night); text-decoration-colo
 .saved-at { min-height: 18px; margin-top: 12px; color: var(--smoke); }
 
 .steps { margin-bottom: 56px; }
+.legend.only-phone, .saved-at.only-phone { display: none; }
 
 /* On a phone the chapter names don't fit, so the row is six lights of equal width under their numbers. The name is the headline below. */
 @media (max-width: 767.98px) {
@@ -205,7 +206,12 @@ a:hover { background: var(--phosphor); color: var(--night); text-decoration-colo
   .steps .light { width: 100%; height: 6px; }
   .steps button[aria-current] .n { box-shadow: none; }
   .steps button[aria-current] .light:not([data-on]) { border-color: var(--paper); }
-  .saved-at { margin-top: 16px; }
+  /* The header stays short: the legend moves above the first question and the draft time down to the note about drafts. */
+  .steps .saved-at, .steps .legend { display: none; }
+  .legend.only-phone { display: flex; margin-top: 40px; }
+  .saved-at.only-phone { display: block; min-height: 0; margin-top: 64px; }
+  .saved-at.only-phone + .saved { margin-top: 8px; }
+  .steps { margin-bottom: 48px; }
 }
 
 /* A tablet or a narrow window: the same row with more air, each light beside its number, a rule under the row. */

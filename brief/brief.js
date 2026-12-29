@@ -190,8 +190,7 @@
       localStorage.setItem(storageKey, JSON.stringify(state));
       canSave = true;
       savedAt = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-      const stamp = app.querySelector(".saved-at");
-      if (stamp) stamp.textContent = ui().draftAt(savedAt);
+      app.querySelectorAll(".saved-at").forEach((stamp) => { stamp.textContent = ui().draftAt(savedAt); });
     } catch {
       canSave = false;
     }
@@ -810,7 +809,6 @@
 
     const two = (number) => String(number).padStart(2, "0");
     const steps = el("nav", { className: "steps", "aria-label": ui().steps },
-      el("p", { className: "label" }, `${ui().label} · ${new Date().getFullYear()}`),
       el("p", { className: "client" }, config.brief.name),
       el("p", { className: "what" }, tr(config.brief.title)),
       el("ol", {}, pages.map((item, index) => el("li", {}, el("button", {
@@ -839,12 +837,15 @@
       el("p", { className: "kicker mono" }, ui().chapterOf(state.page + 1, pages.length)),
       headline(tr(page.title), page.mark && tr(page.mark)),
       state.page === 0 ? rich(tr(config.brief.intro), "rich lead") : null,
+      // On a phone the legend and the draft time sit in the form, not in the header above it.
+      el("p", { className: "legend only-phone" }, el("span", { className: "req", "aria-hidden": "true" }, "*"), ui().needed),
       drawItems(page.items),
       el("div", { className: "more-info", "aria-hidden": "true" }, el("label", {}, "Website", trap)),
       el("div", { className: "nav" },
         state.page ? el("button", { type: "button", className: "btn", onclick: () => goTo(state.page - 1) }, ui().back) : null,
         el("button", { type: "submit", className: "btn main" }, last ? ui().send : ui().next)),
       el("p", { className: "status", id: "form-status", role: "status" }),
+      el("p", { className: "saved-at only-phone", "aria-hidden": "true" }, savedAt && canSave ? ui().draftAt(savedAt) : ""),
       el("p", { className: "saved" }, canSave ? ui().saved : ui().notSaved));
 
     return el("div", { className: "layout" }, steps, form);
