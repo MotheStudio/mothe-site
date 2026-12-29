@@ -9,36 +9,65 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Familjen+Grotesk:wght@400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="landing.css?v=noise2">
 <script src="consent.js" defer></script>
 <style>
-  .policy {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: max(48px, env(safe-area-inset-top)) var(--edge) 120px;
-    font-size: 15px;
-    line-height: 1.6;
+  /* The policy page follows the studio type scale: mono caps labels, a 72/40 title,
+     32/24 section heads, 18/17 body, everything on an 8 px rhythm. */
+  :root { --mist: #c9c4b8; --smoke: #a6a297; --line: rgb(244 241 234 / .24); --mono: "DM Mono", ui-monospace, Menlo, monospace; }
+  @media (min-width: 768px) { :root { --edge: 40px; } }
+  @media (min-width: 1280px) { :root { --edge: 80px; } }
+  body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; font-size: 17px; line-height: 1.6; }
+  @media (min-width: 768px) { body { font-size: 18px; } }
+  .top { padding: max(20px, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) 0 max(var(--edge), env(safe-area-inset-left)); }
+  @media (min-width: 768px) { .top { padding-top: 32px; } }
+  .logo { display: block; width: 120px; color: inherit; }
+  .wordmark { display: block; width: 100%; height: auto; overflow: visible; fill: currentColor; }
+  .policy { flex: 1; padding: 64px max(var(--edge), env(safe-area-inset-right)) 96px max(var(--edge), env(safe-area-inset-left)); counter-reset: s; }
+  @media (min-width: 768px) { .policy { padding-top: 96px; padding-bottom: 128px; } }
+  .policy > * { max-width: 760px; }
+  .mono, .policy h2::before, .policy th, .foot-mono { font: 400 12px/1.45 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--smoke); }
+  @media (min-width: 768px) { .mono, .policy h2::before, .policy th { font-size: 14px; } }
+  .policy h1 { margin: 24px 0 0; font-size: clamp(40px, 5.4vw, 72px); font-weight: 600; line-height: 1.05; letter-spacing: -.025em; }
+  .policy .updated { margin: 32px 0 0; }
+  .policy h2 { margin: 96px 0 32px; padding-top: 24px; border-top: 1px solid var(--line); font-size: clamp(24px, 2.2vw, 32px); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; counter-increment: s; }
+  .policy h2::before { display: block; margin-bottom: 24px; content: counter(s, decimal-leading-zero); }
+  .policy p, .policy address { margin: 0 0 1em; color: var(--mist); font-style: normal; }
+  .policy a { color: var(--paper); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .policy a:hover { background: var(--phosphor); color: var(--night); text-decoration-color: transparent; }
+  .policy .cookie-settings { padding: 0; border: 0; background: none; font: inherit; color: var(--paper); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+  .policy .cookie-settings:hover { background: var(--phosphor); color: var(--night); text-decoration-color: transparent; }
+  .table { margin: 32px 0; overflow-x: auto; }
+  .policy table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
+  .policy th, .policy td { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .policy th { padding-top: 0; white-space: nowrap; }
+  .policy td { color: var(--mist); }
+  .policy td:first-child { color: var(--paper); font-family: var(--mono); font-size: 14px; white-space: nowrap; }
+  /* On a phone each cookie becomes a small stacked card, so nothing scrolls sideways. */
+  @media (max-width: 599px) {
+    .policy table { min-width: 0; }
+    .policy thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .policy tr { display: block; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .policy tbody tr:first-child { border-top: 1px solid var(--line); }
+    .policy td { display: block; padding: 0; border: 0; }
+    .policy td:first-child { margin-bottom: 8px; }
+    .policy td:last-child { color: var(--smoke); }
   }
-  .policy h1 { margin: 0 0 8px; font-weight: 400; font-size: 32px; line-height: 1.2; }
-  .policy h2 { margin: 40px 0 8px; font-weight: 400; font-size: 18px; }
-  .policy p, .policy li { color: rgb(244 241 234 / .86); }
-  .policy a { color: inherit; text-underline-offset: 3px; }
-  .policy a:hover { color: var(--phosphor); }
-  .policy table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .policy th, .policy td { padding: 8px 8px 8px 0; border-bottom: 1px solid rgb(244 241 234 / .14); text-align: left; vertical-align: top; }
-  .policy th { font-weight: 400; color: rgb(244 241 234 / .6); }
-  .policy .back { display: inline-block; margin-bottom: 40px; text-decoration: none; }
-  .policy address { margin: 0 0 1em; font-style: normal; color: rgb(244 241 234 / .86); }
-  .policy .updated { color: rgb(244 241 234 / .6); }
-  .policy .cookie-settings { font-size: 15px; color: var(--paper); text-decoration: underline; text-underline-offset: 3px; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 20px max(var(--edge), env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left)); border-top: 1px solid var(--line); color: var(--smoke); font-size: 14px; line-height: 1.4; }
+  .foot a { color: inherit; text-decoration: none; }
+  .foot a:hover { color: var(--paper); }
+  :focus-visible { outline: 2px solid var(--phosphor); outline-offset: 4px; }
 </style>
 </head>
 <body>
+  <header class="top">
+    <a class="logo" href="/" aria-label="mothe"><svg class="wordmark" viewBox="4.83 -38 533.67 160" aria-hidden="true" focusable="false"><defs><mask id="logo-in" maskUnits="userSpaceOnUse" x="0" y="-40" width="560" height="164"><rect data-sel x="4.83" y="-38" width="159.84" height="160" fill="#fff"/></mask><mask id="logo-out" maskUnits="userSpaceOnUse" x="0" y="-40" width="560" height="164"><rect x="0" y="-40" width="560" height="164" fill="#fff"/><rect data-sel x="4.83" y="-38" width="159.84" height="160" fill="#000"/></mask></defs><path mask="url(#logo-out)" d="M12.83 100V0H35.67V15H39.67Q42.33 7.5 48.58 2.5Q54.83 -2.5 66.17 -2.5Q76.67 -2.5 83.5 2.08Q90.33 6.67 94 15H98Q100.83 7.33 107.33 2.42Q113.83 -2.5 124.83 -2.5Q141.17 -2.5 149 8.08Q156.83 18.67 156.83 36.33V100H132.17V40.67Q132.17 29.83 128.58 23.83Q125 17.83 117.17 17.83Q107.5 17.83 102.33 26Q97.17 34.17 97.17 46V100H72.5V40.67Q72.5 29.83 68.92 23.83Q65.33 17.83 57.5 17.83Q48 17.83 42.83 26Q37.67 34.17 37.67 46V100ZM220.67 102.5Q196.33 102.5 184.42 88.25Q172.5 74 172.5 50Q172.5 26 184.42 11.75Q196.33 -2.5 220.67 -2.5Q245 -2.5 257 11.75Q269 26 269 50Q269 74 257 88.25Q245 102.5 220.67 102.5ZM220.67 85.33Q232.5 85.33 237.92 76.25Q243.33 67.17 243.33 50Q243.33 32.67 237.92 23.67Q232.5 14.67 220.67 14.67Q209 14.67 203.5 23.67Q198 32.67 198 50Q198 67.17 203.5 76.25Q209 85.33 220.67 85.33ZM300.17 100Q296.33 95.5 294.08 89.17Q291.83 82.83 291.83 70.17V17.67H278.17V0H292.17V-25H316.33V0H332.83V17.67H316.5V67.33Q316.5 80.67 319.5 87.58Q322.5 94.5 326.67 99V100ZM342.67 100V-25H367.5V12.17H371.5Q374.83 5.67 380.83 1.58Q386.83 -2.5 397.17 -2.5Q414 -2.5 422.25 8.08Q430.5 18.67 430.5 36.33V100H405.67V40.67Q405.67 29.67 401.75 23.75Q397.83 17.83 389.17 17.83Q378.83 17.83 373.17 25.92Q367.5 34 367.5 46V100ZM493.67 102.5Q470.5 102.5 458.33 88.25Q446.17 74 446.17 49.83Q446.17 33.67 451.58 22Q457 10.33 467.58 3.92Q478.17 -2.5 493.5 -2.5Q515.33 -2.5 526.92 10.92Q538.5 24.33 538.5 50.33V55.83H470.33Q471.17 69 477.17 76.83Q483.17 84.67 493.83 84.67Q502 84.67 507 79.83Q512 75 513.83 68H537.33Q535.67 77.33 530.5 85.17Q525.33 93 516.25 97.75Q507.17 102.5 493.67 102.5ZM470.33 39.83H514.5Q513.83 27.83 508.42 21.17Q503 14.5 493.33 14.5Q483.5 14.5 477.58 20.92Q471.67 27.33 470.33 39.83Z"/><path mask="url(#logo-in)" fill-rule="evenodd" d="M0 -40H560V124H0ZM12.83 100V0H35.67V15H39.67Q42.33 7.5 48.58 2.5Q54.83 -2.5 66.17 -2.5Q76.67 -2.5 83.5 2.08Q90.33 6.67 94 15H98Q100.83 7.33 107.33 2.42Q113.83 -2.5 124.83 -2.5Q141.17 -2.5 149 8.08Q156.83 18.67 156.83 36.33V100H132.17V40.67Q132.17 29.83 128.58 23.83Q125 17.83 117.17 17.83Q107.5 17.83 102.33 26Q97.17 34.17 97.17 46V100H72.5V40.67Q72.5 29.83 68.92 23.83Q65.33 17.83 57.5 17.83Q48 17.83 42.83 26Q37.67 34.17 37.67 46V100ZM220.67 102.5Q196.33 102.5 184.42 88.25Q172.5 74 172.5 50Q172.5 26 184.42 11.75Q196.33 -2.5 220.67 -2.5Q245 -2.5 257 11.75Q269 26 269 50Q269 74 257 88.25Q245 102.5 220.67 102.5ZM220.67 85.33Q232.5 85.33 237.92 76.25Q243.33 67.17 243.33 50Q243.33 32.67 237.92 23.67Q232.5 14.67 220.67 14.67Q209 14.67 203.5 23.67Q198 32.67 198 50Q198 67.17 203.5 76.25Q209 85.33 220.67 85.33ZM300.17 100Q296.33 95.5 294.08 89.17Q291.83 82.83 291.83 70.17V17.67H278.17V0H292.17V-25H316.33V0H332.83V17.67H316.5V67.33Q316.5 80.67 319.5 87.58Q322.5 94.5 326.67 99V100ZM342.67 100V-25H367.5V12.17H371.5Q374.83 5.67 380.83 1.58Q386.83 -2.5 397.17 -2.5Q414 -2.5 422.25 8.08Q430.5 18.67 430.5 36.33V100H405.67V40.67Q405.67 29.67 401.75 23.75Q397.83 17.83 389.17 17.83Q378.83 17.83 373.17 25.92Q367.5 34 367.5 46V100ZM493.67 102.5Q470.5 102.5 458.33 88.25Q446.17 74 446.17 49.83Q446.17 33.67 451.58 22Q457 10.33 467.58 3.92Q478.17 -2.5 493.5 -2.5Q515.33 -2.5 526.92 10.92Q538.5 24.33 538.5 50.33V55.83H470.33Q471.17 69 477.17 76.83Q483.17 84.67 493.83 84.67Q502 84.67 507 79.83Q512 75 513.83 68H537.33Q535.67 77.33 530.5 85.17Q525.33 93 516.25 97.75Q507.17 102.5 493.67 102.5ZM470.33 39.83H514.5Q513.83 27.83 508.42 21.17Q503 14.5 493.33 14.5Q483.5 14.5 477.58 20.92Q471.67 27.33 470.33 39.83Z"/></svg></a>
+  </header>
   <main class="policy">
-    <a class="back" href="/">← Mothe</a>
+    <p class="mono">Legal</p>
     <h1>Privacy &amp; cookies</h1>
-    <p class="updated">Last updated: 29 December 2026</p>
+    <p class="updated mono">Last updated: 29 December 2026</p>
 
     <h2>Who we are</h2>
     <p>Mothe is an independent digital studio based in the United Kingdom and the trading name of Kseniia Viazevich, a sole trader, who is the data controller responsible for the personal data collected through mothe.studio. You can reach us at <a href="mailto:hello@mothe.studio">hello@mothe.studio</a> or by post:</p>
@@ -51,7 +80,7 @@
 
     <h2>Cookies</h2>
     <p>The site works without cookies. Analytics cookies are set only after you press “Accept” in the cookie banner, which is our legal basis for this processing (your consent, under UK GDPR and PECR). You can change your choice at any time: <button class="cookie-settings" type="button" data-cookie-settings>cookie settings</button>.</p>
-    <table>
+    <div class="table"><table>
       <thead><tr><th>Cookie</th><th>Provider</th><th>Purpose</th><th>Expires</th></tr></thead>
       <tbody>
         <tr><td>_ga, _ga_*</td><td>Google Analytics</td><td>Distinguishes visitors and sessions</td><td>Up to 2 years</td></tr>
@@ -59,7 +88,7 @@
         <tr><td>_clsk</td><td>Microsoft Clarity</td><td>Connects page views into one session</td><td>1 day</td></tr>
         <tr><td>CLID, MUID</td><td>Microsoft Clarity</td><td>Identifies the browser to Microsoft</td><td>1 year</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>We also store your cookie choice in your browser’s local storage (key “mothe-consent”) so we don’t ask again on every visit.</p>
     <p>The project brief page has no analytics. It keeps your unfinished answers and your language choice in your browser’s local storage (keys starting with “mothe-brief”) so you can continue later. The draft is removed when you send the brief.</p>
 
@@ -70,5 +99,6 @@
     <h2>Your rights</h2>
     <p>Under UK GDPR you can ask to access, correct or delete your personal data, object to or restrict its use, and withdraw consent at any time. Email <a href="mailto:hello@mothe.studio">hello@mothe.studio</a> and we will reply within one month. If you are unhappy with how we handle your data, you can complain to the Information Commissioner’s Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>.</p>
   </main>
+  <footer class="foot"><a href="mailto:hello@mothe.studio">hello@mothe.studio</a><a href="https://www.instagram.com/mothe.studio">Instagram</a></footer>
 </body>
 </html>
