@@ -236,10 +236,6 @@ h1:focus { outline: 0; }
 .hl .on, .hl.done { color: var(--night); }
 .hl.done { background-size: 100% calc(100% - .13em); }
 
-/* Afterglow: a word touched by the cursor lights up and fades. */
-h1 .w { transition: background-color 2.4s ease-out, color 2.4s ease-out, box-shadow 2.4s ease-out; }
-h1 .w.glow { background: var(--phosphor); color: var(--night); box-shadow: -.06em 0 0 var(--phosphor), .06em 0 0 var(--phosphor); transition: none; }
-
 .rich { display: grid; gap: 1em; max-width: 64ch; }
 .rich ol { display: grid; gap: 8px; padding-left: 0; list-style: none; counter-reset: li; }
 .rich ol li { position: relative; padding-left: 40px; counter-increment: li; }
@@ -298,6 +294,17 @@ h1 .w.glow { background: var(--phosphor); color: var(--night); box-shadow: -.06e
 .field::placeholder { color: var(--smoke); opacity: 1; }
 textarea.field { min-height: 98px; resize: vertical; field-sizing: content; }
 input[type="date"].field { width: 240px; -webkit-appearance: none; appearance: none; min-height: 55px; text-align: left; font-family: var(--mono); font-size: 17px; letter-spacing: .04em; }
+/* The browser draws its calendar icon in black, so it gets our own in Phosphor. */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  cursor: pointer;
+  background: var(--phosphor);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 1h2v2h6V1h2v2h3v16H2V3h3zm11 8H4v8h12zM4 5v2h12V5z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 1h2v2h6V1h2v2h3v16H2V3h3zm11 8H4v8h12zM4 5v2h12V5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 .field:hover { border-color: var(--mist); }
 .field:focus { outline: 0; border-color: var(--phosphor); box-shadow: 0 1px 0 var(--phosphor); }
 [aria-invalid="true"].field:not(:focus) { border-color: var(--paper); }
@@ -411,7 +418,7 @@ details .rich { padding: 4px 0 32px; color: var(--mist); }
 .status.bad::before { flex: none; width: 6px; height: 6px; content: ""; background: var(--paper); transform: translateY(-1px); }
 
 .saved, .privacy { max-width: 64ch; margin-top: 20px; color: var(--smoke); font-size: 15px; line-height: 1.5; }
-.saved { margin-top: 40px; }
+.saved { margin-top: 64px; }
 .privacy { margin-top: 8px; }
 
 .notice { display: grid; gap: 32px; justify-items: start; max-width: 760px; margin: 6vh 0 0; }
@@ -444,7 +451,9 @@ details .rich { padding: 4px 0 32px; color: var(--mist); }
   color: var(--smoke);
 }
 
-.foot a { text-decoration: none; text-transform: none; letter-spacing: .04em; }
+.foot > span:first-child { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.foot a { text-decoration: none; }
+.foot a[href^="mailto"] { text-transform: none; letter-spacing: .04em; }
 
 /* Hidden check for robots */
 

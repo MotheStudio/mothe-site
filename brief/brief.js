@@ -50,15 +50,15 @@
     },
     el: {
       loading: "Φορτώνουμε το ερωτηματολόγιό σας…",
-      noKey: ["Το ερωτηματολόγιο ανοίγει από προσωπικό *σύνδεσμο*", "Χρησιμοποιήστε ολόκληρο τον σύνδεσμο που σας στείλαμε. Αν δεν λειτουργεί, γράψτε μας στο hello@mothe.studio."],
+      noKey: ["Το ερωτηματολόγιο ανοίγει μόνο με τον προσωπικό σας *σύνδεσμο*", "Χρησιμοποιήστε ολόκληρο τον σύνδεσμο που σας στείλαμε. Αν δεν λειτουργεί, γράψτε μας στο hello@mothe.studio."],
       failed: ["Το ερωτηματολόγιο δεν *φορτώθηκε*", "Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά. Αν το πρόβλημα συνεχίζεται, γράψτε μας στο hello@mothe.studio."],
       retry: "Δοκιμάστε ξανά",
       steps: "Ενότητες",
       label: "Brief",
       optional: "προαιρετικό",
-      left: (n) => `Λείπουν ${n}`,
+      left: (n) => (n === 1 ? "Λείπει 1" : `Λείπουν ${n}`),
       complete: "ολοκληρώθηκε",
-      draftAt: (time) => `Πρόχειρο ${time}`,
+      draftAt: (time) => `Αποθηκεύτηκε ${time}`,
       next: "Επόμενο",
       back: "Πίσω",
       send: "Αποστολή",
@@ -578,10 +578,9 @@
     if (starred) [, before, word, after] = starred;
     else if (mark && text.includes(mark)) [before, word, after] = [text.slice(0, text.indexOf(mark)), mark, text.slice(text.indexOf(mark) + mark.length)];
     if (!/[.?!…]$/.test(before + word + after)) after += ".";
-    const words = (part) => part.split(/(\s+)/).map((piece) => (piece.trim() ? el("span", { className: "w" }, piece) : piece));
-    return el("h1", { tabindex: "-1" }, words(before),
+    return el("h1", { tabindex: "-1" }, before,
       word ? el("span", { className: "hl" }, [...word].map((letter) => el("span", {}, letter))) : null,
-      word ? after : words(after));
+      after);
   }
 
   // The selection runs over the word letter by letter, like a real one.
@@ -641,11 +640,11 @@
       drawItems(page.items),
       el("div", { className: "more-info", "aria-hidden": "true" }, el("label", {}, "Website", trap)),
       el("div", { className: "nav" },
-        el("button", { type: "submit", className: "btn main" }, last ? ui().send : ui().next),
-        state.page ? el("button", { type: "button", className: "btn", onclick: () => goTo(state.page - 1) }, ui().back) : null),
+        state.page ? el("button", { type: "button", className: "btn", onclick: () => goTo(state.page - 1) }, ui().back) : null,
+        el("button", { type: "submit", className: "btn main" }, last ? ui().send : ui().next)),
       el("p", { className: "status", id: "form-status", role: "status" }),
       el("p", { className: "saved" }, canSave ? ui().saved : ui().notSaved),
-      el("p", { className: "privacy" }, ui().privacy[0], el("a", { href: "../privacy.html", target: "_blank", rel: "noopener" }, ui().privacy[1])));
+      last ? el("p", { className: "privacy" }, ui().privacy[0], el("a", { href: "../privacy.html", target: "_blank", rel: "noopener" }, ui().privacy[1])) : null);
 
     return el("div", { className: "layout" }, steps, form);
   }
@@ -672,14 +671,6 @@
       app.querySelector("h1")?.focus({ preventScroll: true });
     }
   }
-
-  // Afterglow: a headline word touched by the cursor lights up, then fades.
-  app.addEventListener("pointerover", (event) => {
-    const word = event.target.closest?.("h1 .w");
-    if (!word || calm || event.pointerType !== "mouse") return;
-    word.classList.add("glow");
-    setTimeout(() => word.classList.remove("glow"), 160);
-  });
 
   // The logo's selection runs to the end of the word, rests on "moth" and returns to the m.
   const wordmark = document.querySelector(".wordmark");
