@@ -476,9 +476,8 @@ details .rich { padding: 4px 0 32px; color: var(--mist); }
 .status:empty { display: none; }
 .status.bad::before { flex: none; width: 6px; height: 6px; content: ""; background: var(--paper); transform: translateY(-1px); }
 
-.saved, .privacy { max-width: 64ch; margin-top: 20px; color: var(--smoke); font-size: 15px; line-height: 1.5; }
+.saved { max-width: var(--measure); margin-top: 20px; color: var(--smoke); font-size: 15px; line-height: 1.5; }
 .saved { margin-top: 64px; }
-.privacy { margin-top: 8px; }
 
 .notice { display: grid; gap: 32px; justify-items: start; max-width: 760px; margin: 6vh 0 0; }
 .notice h1 { margin-top: 0; }
