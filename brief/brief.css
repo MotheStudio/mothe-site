@@ -258,6 +258,8 @@ h1:focus { outline: 0; }
 
 .hl .on, .hl.done { color: var(--night); }
 .hl.done { background-size: 100% calc(100% - .13em); }
+/* A full stop after the block stands clear of it. */
+.stop { margin-left: .04em; }
 
 .rich { display: grid; gap: 1em; max-width: var(--measure); }
 .rich ol { display: grid; gap: 8px; padding-left: 0; list-style: none; counter-reset: li; }
