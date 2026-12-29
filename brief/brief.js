@@ -33,7 +33,10 @@
       otherEmpty: "Your own answer goes here",
       link: "A full link, please: https://…",
       email: "A full email address, please",
-      date: "A full date, please",
+      pickDate: "Choose a date",
+      clearDate: "Clear",
+      prevMonth: "Previous month",
+      nextMonth: "Next month",
       other: "Your answer",
       addFiles: "Choose files",
       orLink: "or paste a link",
@@ -77,7 +80,10 @@
       otherEmpty: "Γράψτε τη δική σας απάντηση.",
       link: "Επικολλήστε ολόκληρο τον σύνδεσμο, για παράδειγμα https://drive.google.com/…",
       email: "Γράψτε ολόκληρη τη διεύθυνση email.",
-      date: "Συμπληρώστε ολόκληρη την ημερομηνία.",
+      pickDate: "Επιλέξτε ημερομηνία",
+      clearDate: "Καθαρισμός",
+      prevMonth: "Προηγούμενος μήνας",
+      nextMonth: "Επόμενος μήνας",
       other: "Η απάντησή σας",
       addFiles: "Επιλογή αρχείων",
       orLink: "ή επικολλήστε σύνδεσμο",
@@ -98,6 +104,7 @@
     },
   };
 
+  const photo = "thanks.webp";
   let lang = "en";
   let view = { name: "loading" };
   let config = null;
@@ -159,8 +166,8 @@
   }
 
   // A plain-text body keeps this a simple request, which Apps Script requires.
-  async function call(action, data = {}) {
-    const response = await fetch(endpoint, { method: "POST", body: JSON.stringify({ action, key, ...data }) });
+  async function call(action, data = {}, options = {}) {
+    const response = await fetch(endpoint, { method: "POST", ...options, body: JSON.stringify({ action, key, ...data }) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const result = await response.json();
     if (!result.ok) throw Object.assign(new Error(result.error), { code: result.error });
@@ -282,10 +289,9 @@
       className: "field",
       id: `f-${question.id}`,
       name: question.id,
-      type: long ? undefined : question.email ? "email" : { short: "text", link: "url", date: "date" }[question.t],
+      type: long ? undefined : question.email ? "email" : { short: "text", link: "url" }[question.t],
       rows: long ? 3 : undefined,
-      maxLength: question.t === "date" ? undefined : 5000,
-      max: question.t === "date" ? "9999-12-31" : undefined,
+      maxLength: 5000,
       placeholder: question.t === "link" ? "https://" : undefined,
       autocomplete: question.id === "name" ? "name" : question.email ? "email" : "off",
       "aria-describedby": question.hint ? `${question.id}-hint` : undefined,
@@ -294,6 +300,149 @@
     });
     field.value = state.answers[question.id] || "";
     return el("div", { className: "q", "data-q": question.id }, el("label", { for: field.id }, title(question)), hint(question), field);
+  }
+
+  // The browser's own calendar can't be styled, so the brief draws its own. Days are ISO strings, counted in UTC.
+  function dateQuestion(question) {
+    const locale = lang === "el" ? "el-GR" : "en-GB";
+    const format = (iso, options) => new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(new Date(iso));
+    // Intl gives Greek months in the genitive, which only suits a full date.
+    const monthName = (iso) => lang === "el"
+      ? ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"][Number(iso.slice(5, 7)) - 1]
+      : format(iso, { month: "long" });
+    const shift = (iso, days) => {
+      const date = new Date(iso);
+      date.setUTCDate(date.getUTCDate() + days);
+      return date.toISOString().slice(0, 10);
+    };
+    // The same day in another month, or that month's last day.
+    const shiftMonth = (iso, months) => {
+      const [year, month, day] = iso.split("-").map(Number);
+      const last = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+      return new Date(Date.UTC(year, month - 1 + months, Math.min(day, last))).toISOString().slice(0, 10);
+    };
+    const now = new Date();
+    const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+    const value = () => state.answers[question.id] || "";
+    const full = { day: "numeric", month: "long", year: "numeric" };
+    let current = today;
+    let calendar = null;
+
+    const text = el("span", { id: `${question.id}-value` });
+    const field = el("button", {
+      type: "button",
+      className: "field date",
+      id: `f-${question.id}`,
+      "aria-haspopup": "dialog",
+      "aria-expanded": "false",
+      "aria-labelledby": `${question.id}-label ${question.id}-value`,
+      "aria-describedby": question.hint ? `${question.id}-hint` : undefined,
+      onclick: () => calendar ? close() : open(),
+    }, text);
+    const wrap = el("div", {
+      className: "date-wrap",
+      onfocusout: (event) => { if (calendar && event.relatedTarget && !wrap.contains(event.relatedTarget)) close(false); },
+    }, field);
+
+    function show() {
+      text.textContent = value() ? format(value(), full) : ui().pickDate;
+      field.toggleAttribute("data-empty", !value());
+    }
+
+    function outside(event) {
+      if (!wrap.contains(event.target)) close(false);
+    }
+
+    function open() {
+      current = value() > today ? value() : today;
+      calendar = el("div", { className: "cal", role: "dialog", "aria-label": ui().pickDate, onkeydown: keys });
+      wrap.append(calendar);
+      field.setAttribute("aria-expanded", "true");
+      document.addEventListener("pointerdown", outside);
+      draw(true);
+      calendar.scrollIntoView({ block: "nearest" });
+    }
+
+    function close(refocus = true) {
+      calendar?.remove();
+      calendar = null;
+      field.setAttribute("aria-expanded", "false");
+      document.removeEventListener("pointerdown", outside);
+      if (refocus) field.focus({ preventScroll: true });
+    }
+
+    function choose(iso) {
+      answer(question, iso);
+      show();
+      close();
+    }
+
+    function move(iso, focus = "day") {
+      current = iso < today ? today : iso;
+      draw(focus === "day", focus);
+    }
+
+    function keys(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        return close();
+      }
+      if (!event.target.matches(".cal-days button")) return;
+      const weekday = (new Date(current).getUTCDay() + 6) % 7;
+      const next = {
+        ArrowLeft: () => shift(current, -1),
+        ArrowRight: () => shift(current, 1),
+        ArrowUp: () => shift(current, -7),
+        ArrowDown: () => shift(current, 7),
+        Home: () => shift(current, -weekday),
+        End: () => shift(current, 6 - weekday),
+        PageUp: () => shiftMonth(current, -1),
+        PageDown: () => shiftMonth(current, 1),
+      }[event.key];
+      if (!next) return;
+      event.preventDefault();
+      move(next());
+    }
+
+    function draw(focusDay, focus) {
+      const month = current.slice(0, 7);
+      const first = `${month}-01`;
+      const start = shift(first, -((new Date(first).getUTCDay() + 6) % 7));
+      const week = [0, 1, 2, 3, 4, 5, 6].map((day) => shift(start, day));
+      const length = Number(shift(shiftMonth(first, 1), -1).slice(8));
+      const days = Array.from({ length }, (_, index) => shift(first, index));
+      const step = (months, label, name) => el("button", {
+        type: "button",
+        className: `cal-step ${name}`,
+        "aria-label": label,
+        disabled: months < 0 && month <= today.slice(0, 7),
+        onclick: () => move(shiftMonth(current, months), name),
+      });
+      calendar.replaceChildren(
+        el("div", { className: "cal-head" },
+          el("p", { "aria-live": "polite" }, `${monthName(first)} ${month.slice(0, 4)}`),
+          step(-1, ui().prevMonth, "prev"), step(1, ui().nextMonth, "next")),
+        el("div", { className: "cal-week", "aria-hidden": "true" }, week.map((iso) => el("span", {}, format(iso, { weekday: "short" })))),
+        el("div", { className: "cal-days" }, days.map((iso, index) => {
+          const day = el("button", {
+            type: "button",
+            "aria-label": format(iso, { weekday: "long", ...full }),
+            "aria-pressed": String(iso === value()),
+            "aria-current": iso === today ? "date" : undefined,
+            tabindex: iso === current ? "0" : "-1",
+            disabled: iso < today,
+            onclick: () => choose(iso),
+          }, String(index + 1));
+          if (!index) day.style.gridColumnStart = week.indexOf(first) + 1;
+          return day;
+        })),
+        value() ? el("button", { type: "button", className: "text-btn cal-clear", onclick: () => choose("") }, el("span", {}, ui().clearDate)) : "");
+      const target = focusDay ? ".cal-days [tabindex='0']" : `.cal-step.${focus}:not(:disabled), .cal-days [tabindex='0']`;
+      calendar.querySelector(target).focus({ preventScroll: true });
+    }
+
+    show();
+    return el("div", { className: "q", "data-q": question.id }, el("label", { for: field.id, id: `${question.id}-label` }, title(question)), hint(question), wrap);
   }
 
   function choiceQuestion(question) {
@@ -487,7 +636,7 @@
       else if (item.t === "copy") box.append(copyBlock(item));
       else if (item.inside) continue;
       else {
-        const build = item.t === "file" ? fileQuestion : item.options ? choiceQuestion : textQuestion;
+        const build = item.t === "file" ? fileQuestion : item.options ? choiceQuestion : item.t === "date" ? dateQuestion : textQuestion;
         const question = build(item);
         question.hidden = !isVisible(item);
         box.append(question);
@@ -538,8 +687,7 @@
     let first = null;
     for (const question of questionsOf(config.brief.pages[state.page])) {
       const box = app.querySelector(`[data-q="${question.id}"]`);
-      const badDate = box.querySelector("input[type=date]")?.validity.badInput;
-      const message = isVisible(question) ? (badDate ? ui().date : problem(question)) : "";
+      const message = isVisible(question) ? problem(question) : "";
       setError(box, message);
       if (message && !first) first = box;
     }
@@ -547,12 +695,21 @@
     if (quiet) return false;
     status(ui().check);
     first.scrollIntoView({ block: "start" });
-    (first.querySelector(".options .field[aria-invalid]:not([hidden])") && problemIsOther(first) ? first.querySelector(".options .field") : first.querySelector("input, textarea")).focus({ preventScroll: true });
+    (first.querySelector(".options .field[aria-invalid]:not([hidden])") && problemIsOther(first) ? first.querySelector(".options .field") : first.querySelector("input, textarea, button")).focus({ preventScroll: true });
     return false;
   }
 
   function problemIsOther(box) {
     return [...box.querySelectorAll("input[value=other]")].some((input) => input.checked);
+  }
+
+  // The answers are saved by now. The document and the emails follow while the thank-you screen is up;
+  // keepalive lets the request outlive a closed page. Whatever is lost here is finished on the next visit.
+  async function finish(draft) {
+    for (const wait of [0, 3000, 10000]) {
+      await new Promise((done) => setTimeout(done, wait));
+      try { return await call("finish", { draft }, { keepalive: true }); } catch {}
+    }
   }
 
   async function submit() {
@@ -574,7 +731,9 @@
     setBusy(true);
     status(ui().sending, false);
     try {
-      await call("submit", { draft: state.draft, lang, answers, other: state.other, website: trap.value });
+      const { draft } = state;
+      const result = await call("submit", { draft, lang, answers, other: state.other, website: trap.value, later: true });
+      if (result.finish) finish(draft);
       try { localStorage.removeItem(storageKey); } catch {}
       sending = false;
       view = { name: "thanks" };
@@ -634,6 +793,7 @@
     const { pages } = config.brief;
     const page = pages[state.page];
     const last = state.page === pages.length - 1;
+    if (last) new Image().src = photo;
     // Robots fill in every field they find. People never see this one.
     trap = el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off" });
 
@@ -691,7 +851,7 @@
     else if (view.name === "noKey") content = notice(...ui().noKey);
     else if (view.name === "failed") content = notice(...ui().failed, el("button", { type: "button", className: "btn main", onclick: start }, ui().retry));
     else if (view.name === "thanks") content = el("div", { className: "sent" }, notice(ui().thanks, tr(config.brief.thanks)),
-      el("figure", { className: "frame" }, el("img", { src: "thanks.webp", alt: ui().photo, width: 1200, height: 1490, decoding: "async" })));
+      el("figure", { className: "frame" }, el("img", { src: photo, alt: ui().photo, width: 1200, height: 1490, decoding: "async" })));
     else content = drawForm();
     app.classList.toggle("moved", moved);
     app.replaceChildren(content);
@@ -751,6 +911,7 @@
       state = restore();
       save();
       view = { name: "form" };
+      if (config.unfinished) finish();
     } catch (error) {
       view = { name: error.code === "key" ? "noKey" : "failed" };
     }
