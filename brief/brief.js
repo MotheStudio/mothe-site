@@ -31,6 +31,7 @@
       requiredChoice: "One choice needed here",
       otherEmpty: "Your own answer goes here",
       link: "A full link, please: https://…",
+      email: "A full email address, please",
       date: "A full date, please",
       other: "Your answer",
       addFiles: "Choose files",
@@ -73,6 +74,7 @@
       requiredChoice: "Επιλέξτε μια απάντηση.",
       otherEmpty: "Γράψτε τη δική σας απάντηση.",
       link: "Επικολλήστε ολόκληρο τον σύνδεσμο, για παράδειγμα https://drive.google.com/…",
+      email: "Γράψτε ολόκληρη τη διεύθυνση email.",
       date: "Συμπληρώστε ολόκληρη την ημερομηνία.",
       other: "Η απάντησή σας",
       addFiles: "Επιλογή αρχείων",
@@ -220,6 +222,7 @@
       return question.t === "one" || question.t === "many" ? ui().requiredChoice : ui().required;
     }
     if (question.other && [].concat(value).includes("other") && !(state.other[question.id] || "").trim()) return ui().otherEmpty;
+    if (question.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())) return ui().email;
     if (question.t === "link") {
       try {
         if (!/^https?:$/.test(new URL(value.trim()).protocol)) return ui().link;
@@ -277,12 +280,12 @@
       className: "field",
       id: `f-${question.id}`,
       name: question.id,
-      type: long ? undefined : { short: "text", link: "url", date: "date" }[question.t],
+      type: long ? undefined : question.email ? "email" : { short: "text", link: "url", date: "date" }[question.t],
       rows: long ? 3 : undefined,
       maxLength: question.t === "date" ? undefined : 5000,
       max: question.t === "date" ? "9999-12-31" : undefined,
       placeholder: question.t === "link" ? "https://" : undefined,
-      autocomplete: question.id === "name" ? "name" : "off",
+      autocomplete: question.id === "name" ? "name" : question.email ? "email" : "off",
       "aria-describedby": question.hint ? `${question.id}-hint` : undefined,
       "aria-required": question.req ? "true" : undefined,
       oninput: () => answer(question, field.value),
@@ -689,7 +692,13 @@
     else content = drawForm();
     app.classList.toggle("moved", moved);
     app.replaceChildren(content);
-    if (view.name === "form") lights();
+    if (view.name === "form") {
+      lights();
+      // On a phone the chapters are one row that scrolls sideways: keep the open one in view.
+      const row = app.querySelector(".steps ol");
+      const open = row.querySelector("[aria-current]").parentElement;
+      row.scrollLeft = open.offsetLeft - row.offsetLeft - (row.clientWidth - open.offsetWidth) / 2;
+    }
     select(app.querySelector(".hl"), moved || fresh);
     if (view.name !== "loading") fresh = false;
     if (moved) {
