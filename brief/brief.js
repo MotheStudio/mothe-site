@@ -33,6 +33,7 @@
       date: "A full date, please",
       other: "Your answer",
       addFiles: "Choose files",
+      orLink: "or paste a link",
       uploading: "Uploading…",
       remove: "Remove",
       removeFile: (name) => `Remove ${name}`,
@@ -73,6 +74,7 @@
       date: "Συμπληρώστε ολόκληρη την ημερομηνία.",
       other: "Η απάντησή σας",
       addFiles: "Επιλογή αρχείων",
+      orLink: "ή επικολλήστε σύνδεσμο",
       uploading: "Ανεβαίνει…",
       remove: "Αφαίρεση",
       removeFile: (name) => `Αφαίρεση: ${name}`,
@@ -412,9 +414,28 @@
       }
     }
 
+    // A link question marked as living inside this one is drawn beside the button, not as a question of its own.
+    const extra = config.brief.pages.flatMap(questionsOf).find((item) => item.inside === question.id);
+    let link = null;
+    if (extra) {
+      const field = el("input", {
+        className: "field",
+        id: `f-${extra.id}`,
+        name: extra.id,
+        type: "url",
+        maxLength: 5000,
+        placeholder: "https://",
+        autocomplete: "off",
+        oninput: () => answer(extra, field.value),
+      });
+      field.value = state.answers[extra.id] || "";
+      link = el("div", { className: "or", "data-q": extra.id }, el("label", { for: field.id }, ui().orLink), field);
+    }
+
     draw();
     return el("div", { className: "q", "data-q": question.id }, el("label", { for: input.id }, title(question)), hint(question), rules, list,
-      el("div", { className: "pick" }, el("span", { className: "btn", "aria-hidden": "true" }, ui().addFiles), input), message);
+      el("div", { className: "pick-row" },
+        el("div", { className: "pick" }, el("span", { className: "btn", "aria-hidden": "true" }, ui().addFiles), input), link), message);
   }
 
   function toBase64(file) {
@@ -456,6 +477,7 @@
       guides = null;
       if (item.t === "text") box.append(rich(tr(item.text)));
       else if (item.t === "copy") box.append(copyBlock(item));
+      else if (item.inside) continue;
       else {
         const build = item.t === "file" ? fileQuestion : item.options ? choiceQuestion : textQuestion;
         const question = build(item);
