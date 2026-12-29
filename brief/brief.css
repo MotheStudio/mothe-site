@@ -309,17 +309,41 @@ h1:focus { outline: 0; }
 
 .field::placeholder { color: var(--smoke); opacity: 1; }
 textarea.field { min-height: 98px; resize: vertical; field-sizing: content; }
-input[type="date"].field { width: 240px; -webkit-appearance: none; appearance: none; min-height: 55px; text-align: left; font-family: var(--mono); font-size: 17px; letter-spacing: .04em; }
-/* The browser draws its calendar icon in black, so it gets our own in Phosphor. */
-input[type="date"]::-webkit-calendar-picker-indicator {
+
+/* The date field opens our own calendar: Graphite sheet, mono labels, the picked day on a Phosphor block. */
+.date-wrap { position: relative; max-width: 320px; }
+.items:has(.cal) { position: relative; z-index: 3; }
+.field.date { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 55px; border-radius: 0; color: var(--paper); text-align: left; cursor: pointer; }
+.field.date[data-empty] { color: var(--smoke); }
+.field.date::after {
+  flex: none;
   width: 20px;
   height: 20px;
-  padding: 0;
-  cursor: pointer;
+  content: "";
   background: var(--phosphor);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 1h2v2h6V1h2v2h3v16H2V3h3zm11 8H4v8h12zM4 5v2h12V5z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 1h2v2h6V1h2v2h3v16H2V3h3zm11 8H4v8h12zM4 5v2h12V5z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+
+.cal { position: absolute; z-index: 3; top: calc(100% + 8px); left: 0; width: 100%; padding: 20px; border: 1px solid var(--line); background: var(--graphite); scroll-margin: 24px; animation: rise .4s cubic-bezier(.16, 1, .3, 1) both; }
+.cal button { border: 0; border-radius: 0; background: none; cursor: pointer; }
+.cal-head { display: flex; align-items: center; margin-bottom: 12px; }
+.cal-head p { flex: 1; margin: 0; font-size: 18px; font-weight: 500; line-height: 1.3; }
+.cal-step { display: grid; place-items: center; width: 40px; height: 40px; color: var(--paper); }
+.cal-step::before { width: 8px; height: 8px; border: solid currentColor; border-width: 1.5px 0 0 1.5px; content: ""; transform: translateX(2px) rotate(-45deg); }
+.cal-step.next { margin-right: -12px; }
+.cal-step.next::before { transform: translateX(-2px) rotate(135deg); }
+.cal-week, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.cal-week { padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--smoke); font: 400 11px/1.45 var(--mono); text-transform: uppercase; }
+.cal-days { margin-top: 8px; }
+.cal-days button { position: relative; height: 40px; padding: 0; color: var(--paper); font: 400 14px/1 var(--mono); transition: background-color .24s ease-out, color .24s ease-out; }
+.cal-days [aria-current]::after { position: absolute; bottom: 5px; left: calc(50% - 2px); width: 4px; height: 4px; content: ""; background: currentColor; }
+.cal button:disabled { color: var(--smoke); opacity: .5; cursor: default; }
+.cal-days button:not(:disabled, [aria-pressed="true"]):hover { background: var(--paper); color: var(--night); }
+.cal-days button[aria-pressed="true"] { background: var(--phosphor); color: var(--night); }
+.cal button:focus-visible { outline: 2px solid var(--phosphor); outline-offset: -2px; }
+.cal-days button[aria-pressed="true"]:focus-visible { outline-color: var(--night); outline-offset: -4px; }
+.cal-clear { margin-top: 12px; }
 
 .field:hover { border-color: var(--mist); }
 .field:focus { outline: 0; border-color: var(--phosphor); box-shadow: 0 1px 0 var(--phosphor); }
@@ -460,11 +484,6 @@ details .rich { padding: 4px 0 32px; color: var(--mist); }
 @supports (line-height: 1lh) { .sent .rich ol li::before { top: calc(14px + .25em); } }
 .frame { margin: 0; overflow: hidden; background: var(--graphite); aspect-ratio: 1200 / 1490; }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.moved .frame { animation: unveil 1.4s cubic-bezier(.16, 1, .3, 1) .3s both; }
-.moved .frame img { animation: settle 2.4s cubic-bezier(.16, 1, .3, 1) .3s both; }
-
-@keyframes unveil { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
-@keyframes settle { from { transform: scale(1.08); } }
 
 @media (min-width: 1024px) {
   .sent { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; margin-top: 0; }
