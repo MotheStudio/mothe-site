@@ -273,7 +273,9 @@ body {
 /* Soft page changes: each page fades in from Night, and fades out before an
    internal link opens (transitions.js adds "leaving"). */
 html { background: #141412; }
-body { animation: page-in .7s cubic-bezier(.22, 1, .36, 1) both; }
+body { animation: page-in .9s cubic-bezier(.22, 1, .36, 1) both; }
+/* The fade waits until the first picture is ready, so nothing pops in after it. */
+html.hold:not(.ready) body { animation-play-state: paused; }
 html.leaving body { animation: page-out .28s ease-out both; }
 @keyframes page-in { from { opacity: 0; } }
 @keyframes page-out { to { opacity: 0; } }
