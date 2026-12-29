@@ -63,7 +63,7 @@ fieldset { border: 0; min-width: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Labels, indexes, notes and buttons are mono caps. */
-.mono, .btn, .text-btn, .langs, .q-label, .err, .status, .steps .label, .steps .n, .steps .left, .saved-at, .foot, .loading, .files .state, .copy small, .sign {
+.mono, .btn, .text-btn, .langs, .q-label, .err, .status, .steps .label, .steps .n, .steps .left, .saved-at, .legend, .foot, .loading, .files .state, .copy small {
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 400;
@@ -73,7 +73,7 @@ fieldset { border: 0; min-width: 0; }
 }
 
 @media (min-width: 768px) {
-  .mono, .btn, .langs, .q-label, .steps .label, .foot, .loading, .sign { font-size: 13px; }
+  .mono, .btn, .langs, .q-label, .steps .label, .foot, .loading { font-size: 13px; }
 }
 
 /* A link gets a Phosphor block behind it on hover. */
@@ -131,25 +131,34 @@ a:hover { background: var(--phosphor); color: var(--night); text-decoration-colo
     column-gap: 24px;
   }
 
-  .steps { grid-column: 1 / span 3; position: sticky; top: 40px; align-self: start; }
+  /* The header and the chapter list stay where they are. Only the questions scroll. */
+  .top { position: sticky; z-index: 4; top: 0; padding-bottom: 20px; background: var(--night); }
+  .steps { grid-column: 1 / span 3; position: sticky; top: 104px; align-self: start; }
   .layout form { grid-column: 5 / -1; }
 }
 
 @media (min-width: 1280px) { .layout form { grid-column: 5 / span 7; } }
+
+/* On a tall enough screen the list never moves at all: it sticks where it starts. */
+@media (min-width: 1024px) and (min-height: 760px) { .steps { top: 206px; } }
 
 /* Steps: every chapter is open. Its light comes on when nothing is missing. */
 
 .steps .label { color: var(--smoke); }
 .steps .client { margin-top: 12px; font-size: 20px; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; }
 .steps .what { color: var(--mist); font-size: 16px; line-height: 1.4; }
-.steps ol { display: flex; margin: 28px -6px 0; list-style: none; }
-.steps li { flex: 0 1 52px; }
+/* On a phone the chapters are one row with their names. It scrolls sideways and runs off the right edge. */
+.steps ol { display: flex; gap: 14px; margin: 28px calc(-1 * var(--edge)) 0 -6px; padding-right: var(--edge); overflow-x: auto; list-style: none; scrollbar-width: none; }
+.steps ol::-webkit-scrollbar { display: none; }
+.steps li { flex: none; }
 
 .steps button {
   position: relative;
   display: grid;
+  grid-template-columns: auto auto;
   justify-items: start;
-  gap: 8px;
+  align-items: baseline;
+  gap: 8px 10px;
   width: 100%;
   min-height: 48px;
   padding: 6px;
@@ -160,7 +169,9 @@ a:hover { background: var(--phosphor); color: var(--night); text-decoration-colo
 }
 
 .steps .n { transition: color .24s ease-out; }
-.steps .t, .steps .left { display: none; }
+.steps .t { font-size: 15px; line-height: 1.3; white-space: nowrap; }
+.steps .left { display: none; }
+.steps .light { grid-column: 1 / -1; }
 .steps button[aria-current] { color: var(--paper); }
 .steps button[aria-current] .n { box-shadow: 0 5px 0 -4px var(--paper); }
 .steps button:hover .n { color: var(--paper); }
@@ -188,7 +199,7 @@ a:hover { background: var(--phosphor); color: var(--night); text-decoration-colo
 
 @media (min-width: 1024px) {
   .steps { margin: 6px 0 0; }
-  .steps ol { display: grid; margin: 40px 0 0; border-top: 1px solid var(--line); }
+  .steps ol { display: grid; gap: 0; margin: 40px 0 0; padding-right: 0; overflow: visible; border-top: 1px solid var(--line); }
   .steps li { border-bottom: 1px solid var(--line); }
 
   .steps button {
@@ -202,9 +213,9 @@ a:hover { background: var(--phosphor); color: var(--night); text-decoration-colo
   }
 
   .steps .n { color: var(--smoke); }
-  .steps .t { display: block; font-size: 17px; line-height: 1.4; transition: color .24s ease-out; }
+  .steps .t { display: block; font-size: 17px; line-height: 1.4; white-space: normal; transition: color .24s ease-out; }
   .steps .left { display: block; color: var(--paper); font-size: 11px; white-space: nowrap; }
-  .steps .light { align-self: center; }
+  .steps .light { grid-column: auto; align-self: center; }
   .steps button[aria-current] .n { box-shadow: none; color: var(--paper); }
   .steps button:hover .t { color: var(--paper); }
   .saved-at { margin-top: 20px; }
@@ -239,7 +250,9 @@ h1:focus { outline: 0; }
 .rich { display: grid; gap: 1em; max-width: 64ch; }
 .rich ol { display: grid; gap: 8px; padding-left: 0; list-style: none; counter-reset: li; }
 .rich ol li { position: relative; padding-left: 40px; counter-increment: li; }
+/* The number takes the height of a text line, so it sits on the same baseline as the first line. */
 .rich ol li::before { position: absolute; left: 0; top: .32em; content: counter(li, decimal-leading-zero); font: 400 12px/1.45 var(--mono); letter-spacing: .08em; color: var(--smoke); }
+@supports (line-height: 1lh) { .rich ol li::before { top: .25em; line-height: 1lh; } }
 .rich b { font-weight: 500; color: var(--paper); }
 
 .lead { margin-top: 32px; color: var(--mist); }
@@ -262,9 +275,12 @@ h1:focus { outline: 0; }
   text-wrap: pretty;
 }
 
-.q-label { display: flex; gap: 12px; margin-bottom: 16px; color: var(--smoke); }
+.q-label { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; color: var(--smoke); }
 .q-label::before { counter-increment: q; content: counter(q, decimal-leading-zero); }
-.q-label span::before { content: "· "; }
+
+/* A needed answer wears the asterisk on a Phosphor block: Phosphor is a block, never a text colour. */
+.req { display: inline-grid; flex: none; place-items: center; width: 16px; height: 16px; background: var(--phosphor); color: var(--night); font: 500 15px/1 var(--mono); letter-spacing: 0; }
+.legend { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--smoke); }
 
 .q .hint { margin-top: 12px; color: var(--mist); font-size: 16px; }
 
@@ -353,7 +369,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .files li { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); min-height: 52px; }
 .files li > span { min-width: 0; overflow-wrap: anywhere; }
 .files .state { color: var(--smoke); white-space: nowrap; }
-.pick { position: relative; display: inline-flex; margin-top: 20px; }
+.pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; margin-top: 20px; }
+.pick { position: relative; display: inline-flex; flex: none; }
+.or { display: flex; flex: 1 1 320px; flex-wrap: wrap; align-items: center; gap: 0 20px; min-width: 0; }
+.or label { flex: none; font: 400 12px/1.45 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--smoke); }
+.or .field { flex: 1 1 180px; width: auto; min-width: 0; margin-top: 0; }
+.or .err { flex-basis: 100%; }
 .pick input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 0; }
 .pick:focus-within .btn { outline: 2px solid var(--phosphor); outline-offset: 4px; }
 
@@ -424,7 +445,32 @@ details .rich { padding: 4px 0 32px; color: var(--mist); }
 .notice { display: grid; gap: 32px; justify-items: start; max-width: 760px; margin: 6vh 0 0; }
 .notice h1 { margin-top: 0; }
 .notice .rich { color: var(--mist); }
-.sign { color: var(--smoke); }
+
+/* After sending: the words on the left, one photo from the night series on the right. */
+.sent { display: grid; gap: 56px; margin-top: 6vh; }
+.sent .notice { margin: 0; }
+.sent .rich { width: 100%; }
+.sent .rich > p:first-child { font-size: 1.2em; line-height: 1.45; color: var(--paper); }
+/* What happens next is a block of its own: a rule, a mono label, then the steps. */
+.sent .rich .sub { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+.sent .rich .sub b { font: 400 12px/1.45 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--smoke); }
+.sent .rich ol { gap: 0; }
+.sent .rich ol li { padding-top: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); color: var(--paper); }
+.sent .rich ol li::before { top: calc(14px + .32em); }
+@supports (line-height: 1lh) { .sent .rich ol li::before { top: calc(14px + .25em); } }
+.frame { margin: 0; overflow: hidden; background: var(--graphite); aspect-ratio: 1200 / 1490; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.moved .frame { animation: unveil 1.4s cubic-bezier(.16, 1, .3, 1) .3s both; }
+.moved .frame img { animation: settle 2.4s cubic-bezier(.16, 1, .3, 1) .3s both; }
+
+@keyframes unveil { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes settle { from { transform: scale(1.08); } }
+
+@media (min-width: 1024px) {
+  .sent { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; margin-top: 0; }
+  .sent .notice { grid-column: 1 / span 7; max-width: none; margin-top: 6vh; }
+  .sent .frame { grid-column: 9 / -1; }
+}
 
 .loading { display: flex; align-items: center; gap: 12px; margin-top: 6vh; color: var(--smoke); }
 .loading::before { width: 9px; height: 15px; content: ""; background: var(--phosphor); animation: blink 1s steps(1) infinite; }
@@ -432,13 +478,13 @@ details .rich { padding: 4px 0 32px; color: var(--mist); }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* A new chapter rises into place. */
-.moved :is(form, .notice) > * { animation: rise .56s cubic-bezier(.2, .7, .2, 1) both; }
-.moved :is(form, .notice) > :nth-child(2) { animation-delay: .06s; }
-.moved :is(form, .notice) > :nth-child(3) { animation-delay: .12s; }
-.moved :is(form, .notice) > :nth-child(n + 4) { animation-delay: .18s; }
+.moved :is(form, .notice) > * { animation: rise .9s cubic-bezier(.16, 1, .3, 1) both; }
+.moved :is(form, .notice) > :nth-child(2) { animation-delay: .08s; }
+.moved :is(form, .notice) > :nth-child(3) { animation-delay: .16s; }
+.moved :is(form, .notice) > :nth-child(n + 4) { animation-delay: .24s; }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 
 .foot {

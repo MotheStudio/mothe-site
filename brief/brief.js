@@ -16,8 +16,10 @@
       steps: "Chapters",
       label: "Brief",
       optional: "optional",
+      needed: "an answer is needed",
       left: (n) => `${n} to answer`,
       complete: "complete",
+      photo: "A woman in a field at dusk holds a glowing green box with the letter m. Moths fly towards the light.",
       draftAt: (time) => `Draft saved ${time}`,
       next: "Next",
       back: "Back",
@@ -30,9 +32,11 @@
       requiredChoice: "One choice needed here",
       otherEmpty: "Your own answer goes here",
       link: "A full link, please: https://…",
+      email: "A full email address, please",
       date: "A full date, please",
       other: "Your answer",
       addFiles: "Choose files",
+      orLink: "or paste a link",
       uploading: "Uploading…",
       remove: "Remove",
       removeFile: (name) => `Remove ${name}`,
@@ -56,8 +60,10 @@
       steps: "Ενότητες",
       label: "Brief",
       optional: "προαιρετικό",
+      needed: "χρειάζεται απάντηση",
       left: (n) => (n === 1 ? "Λείπει 1" : `Λείπουν ${n}`),
       complete: "ολοκληρώθηκε",
+      photo: "Μια γυναίκα σε ένα χωράφι το σούρουπο κρατά ένα φωτεινό πράσινο κουτί με το γράμμα m. Νυχτοπεταλούδες πετούν προς το φως.",
       draftAt: (time) => `Αποθηκεύτηκε ${time}`,
       next: "Επόμενο",
       back: "Πίσω",
@@ -70,9 +76,11 @@
       requiredChoice: "Επιλέξτε μια απάντηση.",
       otherEmpty: "Γράψτε τη δική σας απάντηση.",
       link: "Επικολλήστε ολόκληρο τον σύνδεσμο, για παράδειγμα https://drive.google.com/…",
+      email: "Γράψτε ολόκληρη τη διεύθυνση email.",
       date: "Συμπληρώστε ολόκληρη την ημερομηνία.",
       other: "Η απάντησή σας",
       addFiles: "Επιλογή αρχείων",
+      orLink: "ή επικολλήστε σύνδεσμο",
       uploading: "Ανεβαίνει…",
       remove: "Αφαίρεση",
       removeFile: (name) => `Αφαίρεση: ${name}`,
@@ -129,7 +137,8 @@
       if (lines.every((line) => /^\d+\. /.test(line))) {
         box.append(el("ol", {}, lines.map((line) => el("li", {}, inline(line.replace(/^\d+\. /, ""))))));
       } else {
-        box.append(el("p", {}, inline(part)));
+        // A paragraph that is only a bold line is a subheading.
+        box.append(el("p", { className: /^\*\*[^*]+\*\*$/.test(part) ? "sub" : undefined }, inline(part)));
       }
     }
     return box;
@@ -215,6 +224,7 @@
       return question.t === "one" || question.t === "many" ? ui().requiredChoice : ui().required;
     }
     if (question.other && [].concat(value).includes("other") && !(state.other[question.id] || "").trim()) return ui().otherEmpty;
+    if (question.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())) return ui().email;
     if (question.t === "link") {
       try {
         if (!/^https?:$/.test(new URL(value.trim()).protocol)) return ui().link;
@@ -253,7 +263,7 @@
   // The mono index above a question is drawn by a CSS counter, so hidden questions don't take a number.
   function title(question) {
     return [
-      el("span", { className: "q-label", "aria-hidden": "true" }, question.req ? null : el("span", {}, ui().optional)),
+      el("span", { className: "q-label", "aria-hidden": "true" }, question.req ? el("span", { className: "req" }, "*") : null),
       tr(question.q),
       question.req ? null : el("span", { className: "sr" }, ` (${ui().optional})`),
     ];
@@ -272,12 +282,12 @@
       className: "field",
       id: `f-${question.id}`,
       name: question.id,
-      type: long ? undefined : { short: "text", link: "url", date: "date" }[question.t],
+      type: long ? undefined : question.email ? "email" : { short: "text", link: "url", date: "date" }[question.t],
       rows: long ? 3 : undefined,
       maxLength: question.t === "date" ? undefined : 5000,
       max: question.t === "date" ? "9999-12-31" : undefined,
       placeholder: question.t === "link" ? "https://" : undefined,
-      autocomplete: question.id === "name" ? "name" : "off",
+      autocomplete: question.id === "name" ? "name" : question.email ? "email" : "off",
       "aria-describedby": question.hint ? `${question.id}-hint` : undefined,
       "aria-required": question.req ? "true" : undefined,
       oninput: () => answer(question, field.value),
@@ -412,9 +422,28 @@
       }
     }
 
+    // A link question marked as living inside this one is drawn beside the button, not as a question of its own.
+    const extra = config.brief.pages.flatMap(questionsOf).find((item) => item.inside === question.id);
+    let link = null;
+    if (extra) {
+      const field = el("input", {
+        className: "field",
+        id: `f-${extra.id}`,
+        name: extra.id,
+        type: "url",
+        maxLength: 5000,
+        placeholder: "https://",
+        autocomplete: "off",
+        oninput: () => answer(extra, field.value),
+      });
+      field.value = state.answers[extra.id] || "";
+      link = el("div", { className: "or", "data-q": extra.id }, el("label", { for: field.id }, ui().orLink), field);
+    }
+
     draw();
     return el("div", { className: "q", "data-q": question.id }, el("label", { for: input.id }, title(question)), hint(question), rules, list,
-      el("div", { className: "pick" }, el("span", { className: "btn", "aria-hidden": "true" }, ui().addFiles), input), message);
+      el("div", { className: "pick-row" },
+        el("div", { className: "pick" }, el("span", { className: "btn", "aria-hidden": "true" }, ui().addFiles), input), link), message);
   }
 
   function toBase64(file) {
@@ -456,6 +485,7 @@
       guides = null;
       if (item.t === "text") box.append(rich(tr(item.text)));
       else if (item.t === "copy") box.append(copyBlock(item));
+      else if (item.inside) continue;
       else {
         const build = item.t === "file" ? fileQuestion : item.options ? choiceQuestion : textQuestion;
         const question = build(item);
@@ -622,7 +652,8 @@
         el("span", { className: "left", "aria-hidden": "true" }),
         el("span", { className: "light", "aria-hidden": "true" }),
         el("span", { className: "sr" }))))),
-      el("p", { className: "saved-at", "aria-hidden": "true" }, savedAt && canSave ? ui().draftAt(savedAt) : ""));
+      el("p", { className: "saved-at", "aria-hidden": "true" }, savedAt && canSave ? ui().draftAt(savedAt) : ""),
+      el("p", { className: "legend" }, el("span", { className: "req", "aria-hidden": "true" }, "*"), ui().needed));
 
     const form = el("form", {
       noValidate: true,
@@ -659,11 +690,18 @@
     if (view.name === "loading") content = el("p", { className: "loading", role: "status" }, ui().loading);
     else if (view.name === "noKey") content = notice(...ui().noKey);
     else if (view.name === "failed") content = notice(...ui().failed, el("button", { type: "button", className: "btn main", onclick: start }, ui().retry));
-    else if (view.name === "thanks") content = notice(ui().thanks, tr(config.brief.thanks), el("p", { className: "sign" }, "mothe, after dark."));
+    else if (view.name === "thanks") content = el("div", { className: "sent" }, notice(ui().thanks, tr(config.brief.thanks)),
+      el("figure", { className: "frame" }, el("img", { src: "thanks.webp", alt: ui().photo, width: 1200, height: 1490, decoding: "async" })));
     else content = drawForm();
     app.classList.toggle("moved", moved);
     app.replaceChildren(content);
-    if (view.name === "form") lights();
+    if (view.name === "form") {
+      lights();
+      // On a phone the chapters are one row that scrolls sideways: keep the open one in view.
+      const row = app.querySelector(".steps ol");
+      const open = row.querySelector("[aria-current]").parentElement;
+      row.scrollLeft = open.offsetLeft - row.offsetLeft - (row.clientWidth - open.offsetWidth) / 2;
+    }
     select(app.querySelector(".hl"), moved || fresh);
     if (view.name !== "loading") fresh = false;
     if (moved) {
