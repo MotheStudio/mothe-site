@@ -39,18 +39,36 @@ body {
   inset: 0;
 }
 
-.cover-image { z-index: -2; }
+.cover-image { z-index: -2; overflow: hidden; }
 
 .cover-image::after {
   position: absolute;
   z-index: 1;
-  inset: 0;
+  /* Oversized so the tile can jump around without showing an edge. */
+  inset: -256px;
   content: "";
   pointer-events: none;
-  /* Film grain over the photo and the video, the same texture as on the brief. */
-  opacity: .5;
+  /* Live noise over the film: a one-pixel noise tile that jumps to a new place
+     about 12 times a second, blended like light through the picture. */
+  opacity: .1;
   mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch' seed='17'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='192' height='192' filter='url(%23g)'/%3E%3C/svg%3E");
+  background: url("media/noise.png") 0 0 / 256px 256px;
+  animation: noise .64s steps(1) infinite;
+}
+
+@keyframes noise {
+  0% { transform: translate(0, 0); }
+  12.5% { transform: translate(-97px, 61px); }
+  25% { transform: translate(53px, -139px); }
+  37.5% { transform: translate(-181px, -43px); }
+  50% { transform: translate(119px, 157px); }
+  62.5% { transform: translate(-29px, -211px); }
+  75% { transform: translate(203px, 37px); }
+  87.5% { transform: translate(-151px, 173px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-image::after { animation: none; }
 }
 
 .cover-image :is(img, video) {
