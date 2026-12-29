@@ -155,8 +155,13 @@
       if (bold) return el("b", {}, bold[1]);
       const link = /^\[(.+)\]\((https:.+)\)$/.exec(piece);
       if (link) return el("a", { href: link[2], target: "_blank", rel: "noopener noreferrer" }, link[1]);
+      // The studio address is always a mail link.
+      const mail = "hello@mothe.studio";
+      if (piece.includes(mail)) {
+        return piece.split(mail).flatMap((part, i) => (i ? [el("a", { href: "mailto:" + mail }, mail), part] : [part]));
+      }
       return piece;
-    });
+    }).flat();
   }
 
   function randomId() {
@@ -838,16 +843,19 @@
   }
 
   function render(moved = false) {
-    root.lang = lang;
+    // Without a personal link the page is English only and has no language switch.
+    const bare = view.name === "noKey";
+    root.classList.toggle("no-key", bare);
+    root.lang = bare ? "en" : lang;
     const policy = document.getElementById("foot-privacy");
-    if (policy) policy.textContent = lang === "el" ? "Πολιτική απορρήτου" : "Privacy policy";
+    if (policy) policy.textContent = lang === "el" && !bare ? "Πολιτική απορρήτου" : "Privacy policy";
     document.querySelectorAll(".langs button").forEach((button) => {
       button.disabled = false;
       button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
     });
     let content;
     if (view.name === "loading") content = el("p", { className: "loading", role: "status" }, ui().loading);
-    else if (view.name === "noKey") content = notice(...ui().noKey);
+    else if (view.name === "noKey") content = notice(...UI.en.noKey);
     else if (view.name === "failed") content = notice(...ui().failed, el("button", { type: "button", className: "btn main", onclick: start }, ui().retry));
     else if (view.name === "thanks") content = el("div", { className: "sent" }, notice(ui().thanks, tr(config.brief.thanks)),
       el("figure", { className: "frame" }, el("img", { src: photo, alt: ui().photo, width: 1200, height: 1490, decoding: "async" })));
