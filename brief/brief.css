@@ -244,7 +244,9 @@ h1:focus { outline: 0; }
 .rich { display: grid; gap: 1em; max-width: 64ch; }
 .rich ol { display: grid; gap: 8px; padding-left: 0; list-style: none; counter-reset: li; }
 .rich ol li { position: relative; padding-left: 40px; counter-increment: li; }
+/* The number takes the height of a text line, so it sits on the same baseline as the first line. */
 .rich ol li::before { position: absolute; left: 0; top: .32em; content: counter(li, decimal-leading-zero); font: 400 12px/1.45 var(--mono); letter-spacing: .08em; color: var(--smoke); }
+@supports (line-height: 1lh) { .rich ol li::before { top: .25em; line-height: 1lh; } }
 .rich b { font-weight: 500; color: var(--paper); }
 
 .lead { margin-top: 32px; color: var(--mist); }
@@ -446,6 +448,7 @@ details .rich { padding: 4px 0 32px; color: var(--mist); }
 .sent .rich ol { gap: 0; }
 .sent .rich ol li { padding-top: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); color: var(--paper); }
 .sent .rich ol li::before { top: calc(14px + .32em); }
+@supports (line-height: 1lh) { .sent .rich ol li::before { top: calc(14px + .25em); } }
 .frame { margin: 0; overflow: hidden; background: var(--graphite); aspect-ratio: 1200 / 1490; }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .moved .frame { animation: unveil 1.4s cubic-bezier(.16, 1, .3, 1) .3s both; }
