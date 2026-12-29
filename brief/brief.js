@@ -133,7 +133,8 @@
       if (lines.every((line) => /^\d+\. /.test(line))) {
         box.append(el("ol", {}, lines.map((line) => el("li", {}, inline(line.replace(/^\d+\. /, ""))))));
       } else {
-        box.append(el("p", {}, inline(part)));
+        // A paragraph that is only a bold line is a subheading.
+        box.append(el("p", { className: /^\*\*[^*]+\*\*$/.test(part) ? "sub" : undefined }, inline(part)));
       }
     }
     return box;

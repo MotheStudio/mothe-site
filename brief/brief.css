@@ -438,6 +438,14 @@ details .rich { padding: 4px 0 32px; color: var(--mist); }
 /* After sending: the words on the left, one photo from the night series on the right. */
 .sent { display: grid; gap: 56px; margin-top: 6vh; }
 .sent .notice { margin: 0; }
+.sent .rich { width: 100%; }
+.sent .rich > p:first-child { font-size: 1.2em; line-height: 1.45; color: var(--paper); }
+/* What happens next is a block of its own: a rule, a mono label, then the steps. */
+.sent .rich .sub { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+.sent .rich .sub b { font: 400 12px/1.45 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--smoke); }
+.sent .rich ol { gap: 0; }
+.sent .rich ol li { padding-top: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); color: var(--paper); }
+.sent .rich ol li::before { top: calc(14px + .32em); }
 .frame { margin: 0; overflow: hidden; background: var(--graphite); aspect-ratio: 1200 / 1490; }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .moved .frame { animation: unveil 1.4s cubic-bezier(.16, 1, .3, 1) .3s both; }
