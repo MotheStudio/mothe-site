@@ -48,23 +48,27 @@ body {
   inset: -256px;
   content: "";
   pointer-events: none;
-  /* Live noise over the film: a one-pixel noise tile that jumps to a new place
-     about 12 times a second, blended like light through the picture. */
-  opacity: .1;
+  /* Live noise over the film: one-pixel noise at 5%, blended as overlay,
+     redrawn about 24 times a second. */
+  opacity: .05;
   mix-blend-mode: overlay;
   background: url("media/noise.png") 0 0 / 256px 256px;
-  animation: noise .64s steps(1) infinite;
+  animation: noise .5s steps(1) infinite;
 }
 
 @keyframes noise {
   0% { transform: translate(0, 0); }
-  12.5% { transform: translate(-97px, 61px); }
-  25% { transform: translate(53px, -139px); }
-  37.5% { transform: translate(-181px, -43px); }
-  50% { transform: translate(119px, 157px); }
-  62.5% { transform: translate(-29px, -211px); }
-  75% { transform: translate(203px, 37px); }
-  87.5% { transform: translate(-151px, 173px); }
+  8.33% { transform: translate(-97px, 61px); }
+  16.66% { transform: translate(53px, -139px); }
+  25% { transform: translate(-181px, -43px); }
+  33.33% { transform: translate(119px, 157px); }
+  41.66% { transform: translate(-29px, -211px); }
+  50% { transform: translate(203px, 37px); }
+  58.33% { transform: translate(-151px, 173px); }
+  66.66% { transform: translate(71px, -83px); }
+  75% { transform: translate(-233px, 109px); }
+  83.33% { transform: translate(167px, -197px); }
+  91.66% { transform: translate(-59px, 229px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
