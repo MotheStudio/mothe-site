@@ -527,7 +527,6 @@ details .rich { padding: 4px 0 32px; color: var(--mist); }
   color: var(--smoke);
 }
 
-.foot > span:first-child { display: flex; flex-wrap: wrap; gap: 8px 28px; }
 .foot a { text-decoration: none; }
 /* The footer reads like the one on the home page: one face, one size, no caps. */
 .foot { font: 400 14px/1.4 "Familjen Grotesk", Arial, sans-serif; letter-spacing: 0; text-transform: none; }
