@@ -16,6 +16,7 @@
       steps: "Chapters",
       label: "Brief",
       optional: "optional",
+      needed: "an answer is needed",
       left: (n) => `${n} to answer`,
       complete: "complete",
       photo: "A woman in a field at dusk holds a glowing green box with the letter m. Moths fly towards the light.",
@@ -59,6 +60,7 @@
       steps: "Ενότητες",
       label: "Brief",
       optional: "προαιρετικό",
+      needed: "χρειάζεται απάντηση",
       left: (n) => (n === 1 ? "Λείπει 1" : `Λείπουν ${n}`),
       complete: "ολοκληρώθηκε",
       photo: "Μια γυναίκα σε ένα χωράφι το σούρουπο κρατά ένα φωτεινό πράσινο κουτί με το γράμμα m. Νυχτοπεταλούδες πετούν προς το φως.",
@@ -261,7 +263,7 @@
   // The mono index above a question is drawn by a CSS counter, so hidden questions don't take a number.
   function title(question) {
     return [
-      el("span", { className: "q-label", "aria-hidden": "true" }, question.req ? null : el("span", {}, ui().optional)),
+      el("span", { className: "q-label", "aria-hidden": "true" }, question.req ? el("span", { className: "req" }, "*") : null),
       tr(question.q),
       question.req ? null : el("span", { className: "sr" }, ` (${ui().optional})`),
     ];
@@ -650,7 +652,8 @@
         el("span", { className: "left", "aria-hidden": "true" }),
         el("span", { className: "light", "aria-hidden": "true" }),
         el("span", { className: "sr" }))))),
-      el("p", { className: "saved-at", "aria-hidden": "true" }, savedAt && canSave ? ui().draftAt(savedAt) : ""));
+      el("p", { className: "saved-at", "aria-hidden": "true" }, savedAt && canSave ? ui().draftAt(savedAt) : ""),
+      el("p", { className: "legend" }, el("span", { className: "req", "aria-hidden": "true" }, "*"), ui().needed));
 
     const form = el("form", {
       noValidate: true,

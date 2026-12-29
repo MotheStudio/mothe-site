@@ -63,7 +63,7 @@ fieldset { border: 0; min-width: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Labels, indexes, notes and buttons are mono caps. */
-.mono, .btn, .text-btn, .langs, .q-label, .err, .status, .steps .label, .steps .n, .steps .left, .saved-at, .foot, .loading, .files .state, .copy small {
+.mono, .btn, .text-btn, .langs, .q-label, .err, .status, .steps .label, .steps .n, .steps .left, .saved-at, .legend, .foot, .loading, .files .state, .copy small {
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 400;
@@ -275,9 +275,12 @@ h1:focus { outline: 0; }
   text-wrap: pretty;
 }
 
-.q-label { display: flex; gap: 12px; margin-bottom: 16px; color: var(--smoke); }
+.q-label { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; color: var(--smoke); }
 .q-label::before { counter-increment: q; content: counter(q, decimal-leading-zero); }
-.q-label span::before { content: "· "; }
+
+/* A needed answer wears the asterisk on a Phosphor block: Phosphor is a block, never a text colour. */
+.req { display: inline-grid; flex: none; place-items: center; width: 16px; height: 16px; background: var(--phosphor); color: var(--night); font: 500 15px/1 var(--mono); letter-spacing: 0; }
+.legend { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--smoke); }
 
 .q .hint { margin-top: 12px; color: var(--mist); font-size: 16px; }
 
