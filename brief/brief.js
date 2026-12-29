@@ -9,13 +9,16 @@
 
   const UI = {
     en: {
-      loading: "Loading your brief…",
-      noKey: ["This brief opens from a personal link", "Please use the full link we sent you. If it doesn’t work, write to hello@mothe.studio."],
-      failed: ["The brief didn’t load", "Please check your connection and try again. If it still doesn’t work, write to hello@mothe.studio."],
+      loading: "Charging the glow…",
+      noKey: ["This brief opens from a personal *link*", "Please use the full link we sent you. If it doesn’t work, write to hello@mothe.studio."],
+      failed: ["The brief didn’t *load*", "Please check your connection and try again. If it still doesn’t work, write to hello@mothe.studio."],
       retry: "Try again",
-      step: (n, all) => `Step ${n} of ${all}`,
-      steps: "Steps",
+      steps: "Chapters",
+      label: "Brief",
       optional: "optional",
+      left: (n) => `${n} to answer`,
+      complete: "complete",
+      draftAt: (time) => `Draft saved ${time}`,
       next: "Next",
       back: "Back",
       send: "Send the brief",
@@ -23,11 +26,11 @@
       saved: "Your answers are saved as a draft in this browser. You can close the page and come back later.",
       notSaved: "This browser doesn’t save drafts. Please finish the brief without closing the page.",
       privacy: ["We use your answers only to prepare your project. ", "Privacy policy"],
-      required: "Please answer this question.",
-      requiredChoice: "Please choose an answer.",
-      otherEmpty: "Please write your own answer.",
-      link: "Please paste a full link, for example https://drive.google.com/…",
-      date: "Please enter a full date.",
+      required: "One answer needed here",
+      requiredChoice: "One choice needed here",
+      otherEmpty: "Your own answer goes here",
+      link: "A full link, please: https://…",
+      date: "A full date, please",
       other: "Your answer",
       addFiles: "Choose files",
       uploading: "Uploading…",
@@ -41,18 +44,21 @@
       wait: "Please wait until the files have uploaded.",
       copy: "Copy",
       copied: "Copied",
-      check: "Some answers are missing. Please check the marked questions.",
+      check: "A few answers are still missing. They are marked.",
       sendFailed: "The brief wasn’t sent. Your answers are still here. Please try again.",
-      thanks: "Thank you!",
+      thanks: "Signal *received*",
     },
     el: {
       loading: "Φορτώνουμε το ερωτηματολόγιό σας…",
-      noKey: ["Το ερωτηματολόγιο ανοίγει από προσωπικό σύνδεσμο", "Χρησιμοποιήστε ολόκληρο τον σύνδεσμο που σας στείλαμε. Αν δεν λειτουργεί, γράψτε μας στο hello@mothe.studio."],
-      failed: ["Το ερωτηματολόγιο δεν φορτώθηκε", "Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά. Αν το πρόβλημα συνεχίζεται, γράψτε μας στο hello@mothe.studio."],
+      noKey: ["Το ερωτηματολόγιο ανοίγει από προσωπικό *σύνδεσμο*", "Χρησιμοποιήστε ολόκληρο τον σύνδεσμο που σας στείλαμε. Αν δεν λειτουργεί, γράψτε μας στο hello@mothe.studio."],
+      failed: ["Το ερωτηματολόγιο δεν *φορτώθηκε*", "Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά. Αν το πρόβλημα συνεχίζεται, γράψτε μας στο hello@mothe.studio."],
       retry: "Δοκιμάστε ξανά",
-      step: (n, all) => `Βήμα ${n} από ${all}`,
-      steps: "Βήματα",
+      steps: "Ενότητες",
+      label: "Brief",
       optional: "προαιρετικό",
+      left: (n) => `Λείπουν ${n}`,
+      complete: "ολοκληρώθηκε",
+      draftAt: (time) => `Πρόχειρο ${time}`,
       next: "Επόμενο",
       back: "Πίσω",
       send: "Αποστολή",
@@ -80,7 +86,7 @@
       copied: "Αντιγράφηκε",
       check: "Λείπουν κάποιες απαντήσεις. Ελέγξτε τις ερωτήσεις που έχουν σημειωθεί.",
       sendFailed: "Το ερωτηματολόγιο δεν στάλθηκε. Οι απαντήσεις σας είναι ακόμη εδώ. Δοκιμάστε ξανά.",
-      thanks: "Σας ευχαριστούμε!",
+      thanks: "Σας *ευχαριστούμε*",
     },
   };
 
@@ -93,9 +99,13 @@
   let uploads = 0;
   let sending = false;
   let trap = null;
+  let fresh = true;
+  let savedAt = "";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const ui = () => UI[lang];
   const tr = (pair) => pair[lang === "el" ? 1 : 0] || pair[0];
+  const plain = (text) => text.replace(/\*/g, "");
 
   // ── Small helpers ──
 
@@ -151,13 +161,16 @@
   // ── Draft ──
 
   function newState() {
-    return { draft: randomId(), page: 0, reached: 0, answers: {}, other: {} };
+    return { draft: randomId(), page: 0, seen: [0], tried: false, answers: {}, other: {} };
   }
 
   function save() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
       canSave = true;
+      savedAt = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      const stamp = app.querySelector(".saved-at");
+      if (stamp) stamp.textContent = ui().draftAt(savedAt);
     } catch {
       canSave = false;
     }
@@ -169,7 +182,8 @@
       if (saved && /^[a-f0-9]{32}$/.test(saved.draft) && saved.answers && saved.other) {
         const last = config.brief.pages.length - 1;
         saved.page = Math.min(Math.max(saved.page | 0, 0), last);
-        saved.reached = Math.min(Math.max(saved.reached | 0, saved.page), last);
+        saved.seen = [...new Set([...(Array.isArray(saved.seen) ? saved.seen : []), saved.page])].filter((page) => Number.isInteger(page) && page >= 0 && page <= last);
+        saved.tried = saved.tried === true;
         return saved;
       }
     } catch {}
@@ -230,15 +244,19 @@
     save();
     const box = app.querySelector(`[data-q="${question.id}"]`);
     if (box?.querySelector(".err") && !problem(question)) setError(box, "");
+    lights();
     for (const item of questionsOf(config.brief.pages[state.page])) {
       if (item.showIf?.q === question.id) app.querySelector(`[data-q="${item.id}"]`).hidden = !isVisible(item);
     }
   }
 
+  // The mono index above a question is drawn by a CSS counter, so hidden questions don't take a number.
   function title(question) {
-    const nodes = [tr(question.q)];
-    if (!question.req) nodes.push(" ", el("span", { className: "opt-note" }, `(${ui().optional})`));
-    return nodes;
+    return [
+      el("span", { className: "q-label", "aria-hidden": "true" }, question.req ? null : el("span", {}, ui().optional)),
+      tr(question.q),
+      question.req ? null : el("span", { className: "sr" }, ` (${ui().optional})`),
+    ];
   }
 
   function hint(question) {
@@ -348,7 +366,7 @@
     function draw() {
       list.replaceChildren(
         ...files().map((file) => el("li", {}, el("span", {}, file.name),
-          el("button", { type: "button", className: "text-btn", "aria-label": ui().removeFile(file.name), onclick: () => remove(file) }, ui().remove))),
+          el("button", { type: "button", className: "text-btn", "aria-label": ui().removeFile(file.name), onclick: () => remove(file) }, el("span", {}, ui().remove)))),
         ...pending.map((name) => el("li", {}, el("span", {}, name), el("span", { className: "state" }, ui().uploading))),
       );
       list.hidden = !list.children.length;
@@ -415,13 +433,13 @@
       onclick: async () => {
         try {
           await navigator.clipboard.writeText(item.value);
-          button.textContent = ui().copied;
-          setTimeout(() => { button.textContent = ui().copy; }, 2000);
+          button.firstChild.textContent = ui().copied;
+          setTimeout(() => { button.firstChild.textContent = ui().copy; }, 2000);
         } catch {
           getSelection().selectAllChildren(value);
         }
       },
-    }, ui().copy);
+    }, el("span", {}, ui().copy));
     const value = el("strong", {}, item.value);
     return el("div", { className: "copy" }, el("div", {}, el("small", {}, tr(item.label)), value), button);
   }
@@ -453,9 +471,29 @@
   function goTo(page) {
     if (uploads) return status(ui().wait);
     state.page = page;
-    state.reached = Math.max(state.reached, page);
+    if (!state.seen.includes(page)) state.seen.push(page);
     save();
     render(true);
+    if (state.tried) checkPage(true);
+  }
+
+  // How many answers a chapter still needs before the brief can be sent.
+  function missing(page) {
+    return questionsOf(page).filter((question) => isVisible(question) && problem(question)).length;
+  }
+
+  // A chapter's light is on once it has been opened and nothing in it is missing.
+  function lights() {
+    app.querySelectorAll(".steps li").forEach((item, index) => {
+      const left = missing(config.brief.pages[index]);
+      const on = state.seen.includes(index) && !left;
+      const light = item.querySelector(".light");
+      if (on && !light.hasAttribute("data-on") && light.dataset.drawn) light.classList.add("flick");
+      light.toggleAttribute("data-on", on);
+      light.dataset.drawn = "1";
+      item.querySelector(".left").textContent = state.tried && left ? ui().left(left) : "";
+      item.querySelector(".sr").textContent = on ? `, ${ui().complete}` : state.tried && left ? `, ${ui().left(left)}` : "";
+    });
   }
 
   function status(text, bad = true) {
@@ -464,8 +502,9 @@
     line.classList.toggle("bad", bad);
   }
 
-  // Marks every unanswered required question on the open page.
-  function checkPage() {
+  // Marks every unanswered required question on the open page. Nothing is checked
+  // until the visitor tries to send, so every chapter can be read first.
+  function checkPage(quiet = false) {
     let first = null;
     for (const question of questionsOf(config.brief.pages[state.page])) {
       const box = app.querySelector(`[data-q="${question.id}"]`);
@@ -475,6 +514,7 @@
       if (message && !first) first = box;
     }
     if (!first) return true;
+    if (quiet) return false;
     status(ui().check);
     first.scrollIntoView({ block: "start" });
     (first.querySelector(".options .field[aria-invalid]:not([hidden])") && problemIsOther(first) ? first.querySelector(".options .field") : first.querySelector("input, textarea")).focus({ preventScroll: true });
@@ -489,7 +529,10 @@
     // Someone can return to an early page, clear an answer and jump ahead.
     const broken = config.brief.pages.findIndex((page) => questionsOf(page).some((question) => isVisible(question) && problem(question)));
     if (broken >= 0) {
+      state.tried = true;
       if (broken !== state.page) goTo(broken);
+      else save();
+      lights();
       checkPage();
       return;
     }
@@ -527,8 +570,35 @@
 
   // ── Drawing ──
 
-  function notice(heading, text, button) {
-    return el("div", { className: "notice" }, el("h1", { tabindex: "-1" }, heading), text ? rich(text) : null, button);
+  // A headline ends with a full stop and has one selected word: *word* in our own
+  // lines, or the word the brief names for a chapter title.
+  function headline(text, mark) {
+    let [before, word, after] = [text, "", ""];
+    const starred = /^(.*)\*(.+)\*(.*)$/.exec(text);
+    if (starred) [, before, word, after] = starred;
+    else if (mark && text.includes(mark)) [before, word, after] = [text.slice(0, text.indexOf(mark)), mark, text.slice(text.indexOf(mark) + mark.length)];
+    if (!/[.?!…]$/.test(before + word + after)) after += ".";
+    const words = (part) => part.split(/(\s+)/).map((piece) => (piece.trim() ? el("span", { className: "w" }, piece) : piece));
+    return el("h1", { tabindex: "-1" }, words(before),
+      word ? el("span", { className: "hl" }, [...word].map((letter) => el("span", {}, letter))) : null,
+      word ? after : words(after));
+  }
+
+  // The selection runs over the word letter by letter, like a real one.
+  function select(mark, animate) {
+    if (!mark) return;
+    const letters = [...mark.children];
+    if (!animate || calm) return mark.classList.add("done");
+    letters.forEach((letter, index) => setTimeout(() => {
+      if (!mark.isConnected) return;
+      letter.classList.add("on");
+      mark.style.setProperty("--sel", `${letter.getBoundingClientRect().right - mark.getBoundingClientRect().left}px`);
+      if (index === letters.length - 1) setTimeout(() => mark.classList.add("done"), 70);
+    }, 320 + index * 70));
+  }
+
+  function notice(heading, text, ...more) {
+    return el("div", { className: "notice" }, headline(heading), text ? rich(text) : null, more);
   }
 
   function drawForm() {
@@ -538,32 +608,35 @@
     // Robots fill in every field they find. People never see this one.
     trap = el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off" });
 
+    const two = (number) => String(number).padStart(2, "0");
     const steps = el("nav", { className: "steps", "aria-label": ui().steps },
-      el("p", {}, config.brief.name),
-      el("p", {}, tr(config.brief.title)),
-      el("p", { className: "count" }, ui().step(state.page + 1, pages.length)),
+      el("p", { className: "label" }, `${ui().label} · ${new Date().getFullYear()}`),
+      el("p", { className: "client" }, config.brief.name),
+      el("p", { className: "what" }, tr(config.brief.title)),
       el("ol", {}, pages.map((item, index) => el("li", {}, el("button", {
         type: "button",
-        "data-n": String(index + 1),
-        disabled: index > state.reached,
         "aria-current": index === state.page ? "step" : undefined,
-        onclick: () => {
-          if (index > state.page && !checkPage()) return;
-          if (index !== state.page) goTo(index);
-        },
-      }, tr(item.title))))));
+        onclick: () => { if (index !== state.page) goTo(index); },
+      },
+        el("span", { className: "n", "aria-hidden": "true" }, two(index + 1)),
+        el("span", { className: "t" }, plain(tr(item.title))),
+        el("span", { className: "left", "aria-hidden": "true" }),
+        el("span", { className: "light", "aria-hidden": "true" }),
+        el("span", { className: "sr" }))))),
+      el("p", { className: "saved-at", "aria-hidden": "true" }, savedAt && canSave ? ui().draftAt(savedAt) : ""));
 
     const form = el("form", {
       noValidate: true,
       onsubmit: (event) => {
         event.preventDefault();
-        if (sending || !checkPage()) return;
+        if (sending) return;
         if (uploads) status(ui().wait);
         else if (last) submit();
         else goTo(state.page + 1);
       },
     },
-      el("h1", { tabindex: "-1" }, tr(page.title)),
+      el("p", { className: "kicker mono" }, `N/ ${two(state.page + 1)} · ${two(pages.length)}`),
+      headline(tr(page.title), page.mark && tr(page.mark)),
       state.page === 0 ? rich(tr(config.brief.intro), "rich lead") : null,
       drawItems(page.items),
       el("div", { className: "more-info", "aria-hidden": "true" }, el("label", {}, "Website", trap)),
@@ -584,17 +657,44 @@
       button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
     });
     let content;
-    if (view.name === "loading") content = el("p", { role: "status" }, ui().loading);
+    if (view.name === "loading") content = el("p", { className: "loading", role: "status" }, ui().loading);
     else if (view.name === "noKey") content = notice(...ui().noKey);
     else if (view.name === "failed") content = notice(...ui().failed, el("button", { type: "button", className: "btn main", onclick: start }, ui().retry));
-    else if (view.name === "thanks") content = notice(ui().thanks, tr(config.brief.thanks));
+    else if (view.name === "thanks") content = notice(ui().thanks, tr(config.brief.thanks), el("p", { className: "sign" }, "mothe, after dark."));
     else content = drawForm();
+    app.classList.toggle("moved", moved);
     app.replaceChildren(content);
+    if (view.name === "form") lights();
+    select(app.querySelector(".hl"), moved || fresh);
+    if (view.name !== "loading") fresh = false;
     if (moved) {
       window.scrollTo(0, 0);
       app.querySelector("h1")?.focus({ preventScroll: true });
     }
   }
+
+  // Afterglow: a headline word touched by the cursor lights up, then fades.
+  app.addEventListener("pointerover", (event) => {
+    const word = event.target.closest?.("h1 .w");
+    if (!word || calm || event.pointerType !== "mouse") return;
+    word.classList.add("glow");
+    setTimeout(() => word.classList.remove("glow"), 160);
+  });
+
+  // The logo's selection runs to the end of the word, rests on "moth" and returns to the m.
+  const wordmark = document.querySelector(".wordmark");
+  let running = false;
+  function runLogo() {
+    if (running || calm || !wordmark) return;
+    running = true;
+    const ends = [164.67, 277, 340.83, 438.5, 438.5, 546.5, 438.5, 340.83, 277, 164.67];
+    ends.forEach((end, index) => setTimeout(() => {
+      wordmark.querySelectorAll("[data-sel]").forEach((block) => block.setAttribute("width", String(end - 4.83)));
+      if (index === ends.length - 1) running = false;
+    }, (index + 1) * 120));
+  }
+  document.querySelector(".logo")?.addEventListener("pointerenter", runLogo);
+  setTimeout(runLogo, 600);
 
   document.querySelectorAll(".langs button").forEach((button) => {
     button.addEventListener("click", () => {
