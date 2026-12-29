@@ -74,7 +74,7 @@ fieldset { border: 0; min-width: 0; }
 }
 
 @media (min-width: 768px) {
-  .mono, .btn, .langs, .q-label, .steps .label, .foot, .loading { font-size: 13px; }
+  .mono, .btn, .text-btn, .langs, .q-label, .err, .status, .steps .label, .steps .n, .saved-at, .legend, .loading, .files .state, .copy small, .or label { font-size: 14px; }
 }
 
 /* A link gets a Phosphor block behind it on hover. */
@@ -270,7 +270,7 @@ h1:focus { outline: 0; }
 /* Heading to text is 32px in the system; the highlight block hangs 0.16em below the
    baseline box, so the gap is measured from the block: 48px keeps the 8px rhythm. */
 .lead { margin-top: 48px; color: var(--mist); }
-.lead p:first-child { color: var(--paper); font-size: clamp(20px, 2vw, 24px); line-height: 1.45; }
+.lead p:first-child { color: var(--paper); font-size: clamp(20px, 2vw, 28px); line-height: 1.45; }
 
 .items { display: grid; gap: 72px; margin-top: 72px; counter-reset: q; }
 /* One measure for a question, its hint and its field, so their right edges line up. */
@@ -284,27 +284,27 @@ h1:focus { outline: 0; }
 .q > legend, .q > label, .q > .label {
   display: block;
   width: 100%;
-  font-size: clamp(22px, 2.2vw, 28px);
+  font-size: clamp(24px, 2.2vw, 32px);
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -.01em;
   text-wrap: pretty;
 }
 
-.q-label { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; color: var(--smoke); }
+.q-label { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; color: var(--smoke); }
 .q-label::before { counter-increment: q; content: counter(q, decimal-leading-zero); }
 
 /* A needed answer wears the asterisk on a Phosphor block: Phosphor is a block, never a text colour. */
 .req { display: inline-grid; flex: none; place-items: center; width: 16px; height: 16px; background: var(--phosphor); color: var(--night); font: 500 15px/1 var(--mono); letter-spacing: 0; }
-.legend { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--smoke); }
+.legend { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--smoke); }
 
-.q .hint { margin-top: 12px; color: var(--mist); font-size: 16px; }
+.q .hint { margin-top: 16px; color: var(--mist); }
 
 .err {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 8px;
+  margin-top: 16px;
   color: var(--paper);
 }
 
@@ -313,7 +313,7 @@ h1:focus { outline: 0; }
 .field {
   display: block;
   width: 100%;
-  margin-top: 20px;
+  margin-top: 24px;
   padding: 12px 0;
   border: 0;
   border-bottom: 1px solid var(--line);
@@ -474,7 +474,7 @@ details .rich { padding: 4px 0 32px; color: var(--mist); }
 .btn.main:hover { border-color: var(--phosphor); background: var(--phosphor); }
 .btn:disabled { opacity: .5; pointer-events: none; }
 
-.status { display: flex; align-items: baseline; gap: 10px; margin-top: 24px; color: var(--paper); }
+.status { display: flex; align-items: baseline; gap: 8px; margin-top: 24px; color: var(--paper); }
 .status:empty { display: none; }
 .status.bad::before { flex: none; width: 6px; height: 6px; content: ""; background: var(--paper); transform: translateY(-1px); }
 
