@@ -64,7 +64,7 @@ fieldset { border: 0; min-width: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Labels, indexes, notes and buttons are mono caps. */
-.mono, .btn, .text-btn, .langs, .q-label, .err, .status, .steps .label, .steps .n, .steps .left, .legend, .foot, .loading, .files .state, .copy small {
+.mono, .btn, .text-btn, .langs, .q-label, .err, .status, .steps .label, .steps .n, .steps .left, .foot, .loading, .files .state, .copy small {
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 400;
@@ -74,7 +74,7 @@ fieldset { border: 0; min-width: 0; }
 }
 
 /* Labels are 14 px on every screen: 12 px caps were too small to read on a phone. */
-.mono, .btn, .text-btn, .langs, .q-label, .err, .status, .steps .label, .steps .n, .legend, .loading, .files .state, .copy small, .or label { font-size: 14px; }
+.mono, .btn, .text-btn, .langs, .q-label, .err, .status, .steps .label, .steps .n, .loading, .files .state, .copy small, .or label { font-size: 14px; }
 
 /* A link gets a Phosphor block behind it on hover. */
 a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -308,7 +308,6 @@ h1:focus { outline: 0; }
 
 /* A needed answer wears the asterisk on a Phosphor block: Phosphor is a block, never a text colour. */
 .req { display: inline-grid; flex: none; place-items: center; width: 16px; height: 16px; background: var(--phosphor); color: var(--night); font: 500 14px/1 var(--mono); letter-spacing: 0; }
-.legend { display: flex; align-items: center; gap: 8px; margin-top: 48px; color: var(--smoke); }
 
 .q .hint { margin-top: 16px; color: var(--mist); }
 
