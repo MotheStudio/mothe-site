@@ -261,7 +261,7 @@ h1 {
   margin-top: 24px;
   font-size: clamp(40px, 5.4vw, 72px);
   font-weight: 600;
-  line-height: 1.05;
+  line-height: 1.22; /* the selected word must not touch the line below */
   letter-spacing: -.025em;
   text-wrap: balance;
 }

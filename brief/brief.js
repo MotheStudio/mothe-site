@@ -340,6 +340,7 @@
   }
 
   // A long answer starts as one line, the same height as a short one, and grows with the text.
+  // A question marked big expects a lot of text and starts as four lines.
   function grow(field) {
     field.style.height = "auto";
     field.style.height = `${field.scrollHeight + 1}px`;
@@ -352,7 +353,7 @@
       id: `f-${question.id}`,
       name: question.id,
       type: long ? undefined : question.email ? "email" : { short: "text", link: "url" }[question.t],
-      rows: long ? 1 : undefined,
+      rows: long ? (question.big ? 4 : 1) : undefined,
       maxLength: 5000,
       placeholder: question.t === "link" ? "https://" : undefined,
       autocomplete: question.id === "name" ? "name" : question.email ? "email" : "off",
