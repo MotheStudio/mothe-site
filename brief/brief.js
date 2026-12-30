@@ -564,17 +564,18 @@
 
   function fileQuestion(question) {
     const megabytes = Math.round(config.maxFileBytes / 1024 / 1024);
+    const types = question.types || config.fileTypes;
     const files = () => state.answers[question.id] || [];
     const pending = [];
     const list = el("ul", { className: "files" });
     const message = el("p", { className: "status bad", role: "alert", hidden: true });
     const rules = el("p", { className: "hint", id: `${question.id}-rules` },
-      ui().fileRules(config.fileTypes.map((type) => type.toUpperCase()).join(", "), megabytes, config.maxFiles));
+      ui().fileRules(types.map((type) => type.toUpperCase()).join(", "), megabytes, config.maxFiles));
     const input = el("input", {
       type: "file",
       id: `f-${question.id}`,
       multiple: true,
-      accept: config.fileTypes.map((type) => `.${type}`).join(","),
+      accept: types.map((type) => `.${type}`).join(","),
       "aria-describedby": `${question.id}-rules`,
       onchange: () => add([...input.files]),
     });
@@ -609,7 +610,7 @@
           problems.push(ui().badCount(config.maxFiles));
           break;
         }
-        if (!config.fileTypes.includes(file.name.split(".").pop().toLowerCase())) problems.push(ui().badType(file.name));
+        if (!types.includes(file.name.split(".").pop().toLowerCase())) problems.push(ui().badType(file.name));
         else if (file.size > config.maxFileBytes) problems.push(ui().badSize(file.name, megabytes));
         else if (!file.size) problems.push(ui().badUpload(file.name));
         else queue.push(file);
