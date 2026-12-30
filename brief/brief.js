@@ -102,6 +102,52 @@
       sendFailed: "Το ερωτηματολόγιο δεν στάλθηκε. Οι απαντήσεις σας είναι ακόμη εδώ. Δοκιμάστε ξανά.",
       thanks: "Σας *ευχαριστούμε*",
     },
+    ru: {
+      loading: "Загружаем бриф…",
+      noKey: ["Бриф открывается только по личной *ссылке*", "Откройте полную ссылку, которую мы вам прислали. Если она не работает, напишите на hello@mothe.studio."],
+      failed: ["Бриф не *загрузился*", "Проверьте соединение и попробуйте ещё раз. Если не поможет, напишите на hello@mothe.studio."],
+      retry: "Попробовать ещё раз",
+      steps: "Разделы",
+      chapterOf: (now, all) => `Раздел ${now} из ${all}`,
+      optional: "необязательно",
+      needed: "нужен ответ",
+      left: (n) => `Осталось ${n}`,
+      complete: "готово",
+      photo: "Женщина в поле в сумерках держит светящийся зелёный куб с буквой m. К свету летят мотыльки.",
+      draftAt: (time) => `Сохранено в ${time}`,
+      next: "Далее",
+      back: "Назад",
+      send: "Отправить",
+      sending: "Отправляем…",
+      saved: "Ответы сохраняются как черновик в этом браузере. Можно закрыть страницу и вернуться позже.",
+      notSaved: "Этот браузер не сохраняет черновики. Пожалуйста, заполните бриф, не закрывая страницу.",
+      required: "Здесь нужен ответ",
+      requiredChoice: "Выберите вариант",
+      otherEmpty: "Напишите свой вариант",
+      link: "Вставьте ссылку целиком: https://…",
+      email: "Напишите адрес почты целиком",
+      pickDate: "Выберите дату",
+      clearDate: "Очистить",
+      prevMonth: "Предыдущий месяц",
+      nextMonth: "Следующий месяц",
+      other: "Ваш вариант",
+      addFiles: "Выбрать файлы",
+      orLink: "или вставьте ссылку",
+      uploading: "Загружается…",
+      remove: "Удалить",
+      removeFile: (name) => `Удалить ${name}`,
+      fileRules: (types, mb, count) => `${types}. До ${mb} МБ каждый, не больше ${count} файлов.`,
+      badType: (name) => `${name}: такой тип файла не подходит.`,
+      badSize: (name, mb) => `${name}: файл больше ${mb} МБ.`,
+      badCount: (count) => `Сюда можно добавить не больше ${count} файлов.`,
+      badUpload: (name) => `${name}: файл не загрузился. Попробуйте ещё раз.`,
+      wait: "Подождите, пока загрузятся файлы.",
+      copy: "Копировать",
+      copied: "Скопировано",
+      check: "Не хватает нескольких ответов. Мы их отметили.",
+      sendFailed: "Бриф не отправился. Ваши ответы на месте, попробуйте ещё раз.",
+      thanks: "Сигнал *принят*",
+    },
   };
 
   const photo = "thanks.webp";
@@ -119,7 +165,13 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const ui = () => UI[lang];
-  const tr = (pair) => pair[lang === "el" ? 1 : 0] || pair[0];
+  // Every text is a list: English, Greek and, for some clients, Russian.
+  const ORDER = ["en", "el", "ru"];
+  const NAMES = { en: ["EN", "English"], el: ["ΕΛ", "Ελληνικά"], ru: ["RU", "Русский"] };
+  const LOCALES = { en: "en-GB", el: "el-GR", ru: "ru-RU" };
+  const tr = (texts) => texts[ORDER.indexOf(lang)] || texts[0];
+  // Each client's script file can choose its own languages.
+  const languages = () => config?.brief.langs || ["en", "el"];
   const plain = (text) => text.replace(/\*/g, "");
 
   // ── Small helpers ──
@@ -214,8 +266,8 @@
     let saved = null;
     try { saved = localStorage.getItem("mothe-brief-lang"); } catch {}
     const asked = new URLSearchParams(location.search).get("lang");
-    const wanted = asked || saved || navigator.language || "en";
-    return wanted.toLowerCase().startsWith("el") ? "el" : "en";
+    const known = [asked, saved, navigator.language].map((code) => (code || "").toLowerCase().slice(0, 2));
+    return known.find((code) => languages().includes(code)) || languages()[0];
   }
 
   // ── Questions ──
@@ -288,6 +340,7 @@
   }
 
   // A long answer starts as one line, the same height as a short one, and grows with the text.
+  // A question marked big expects a lot of text and starts as four lines.
   function grow(field) {
     field.style.height = "auto";
     field.style.height = `${field.scrollHeight + 1}px`;
@@ -300,7 +353,7 @@
       id: `f-${question.id}`,
       name: question.id,
       type: long ? undefined : question.email ? "email" : { short: "text", link: "url" }[question.t],
-      rows: long ? 1 : undefined,
+      rows: long ? (question.big ? 4 : 1) : undefined,
       maxLength: 5000,
       placeholder: question.t === "link" ? "https://" : undefined,
       autocomplete: question.id === "name" ? "name" : question.email ? "email" : "off",
@@ -314,7 +367,7 @@
 
   // The browser's own calendar can't be styled, so the brief draws its own. Days are ISO strings, counted in UTC.
   function dateQuestion(question) {
-    const locale = lang === "el" ? "el-GR" : "en-GB";
+    const locale = LOCALES[lang];
     const format = (iso, options) => new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(new Date(iso));
     // Intl gives Greek months in the genitive, which only suits a full date.
     const monthName = (iso) => lang === "el"
@@ -458,7 +511,7 @@
   function choiceQuestion(question) {
     const many = question.t === "many";
     const picked = () => [].concat(state.answers[question.id] || []);
-    const options = question.options.map(([id, en, greek]) => [id, tr([en, greek])]);
+    const options = question.options.map(([id, ...label]) => [id, tr(label)]);
     if (question.other) options.push(["other", tr(question.other)]);
 
     const otherField = question.other && el("input", {
@@ -512,17 +565,18 @@
 
   function fileQuestion(question) {
     const megabytes = Math.round(config.maxFileBytes / 1024 / 1024);
+    const types = question.types || config.fileTypes;
     const files = () => state.answers[question.id] || [];
     const pending = [];
     const list = el("ul", { className: "files" });
     const message = el("p", { className: "status bad", role: "alert", hidden: true });
     const rules = el("p", { className: "hint", id: `${question.id}-rules` },
-      ui().fileRules(config.fileTypes.map((type) => type.toUpperCase()).join(", "), megabytes, config.maxFiles));
+      ui().fileRules(types.map((type) => type.toUpperCase()).join(", "), megabytes, config.maxFiles));
     const input = el("input", {
       type: "file",
       id: `f-${question.id}`,
       multiple: true,
-      accept: config.fileTypes.map((type) => `.${type}`).join(","),
+      accept: types.map((type) => `.${type}`).join(","),
       "aria-describedby": `${question.id}-rules`,
       onchange: () => add([...input.files]),
     });
@@ -557,7 +611,7 @@
           problems.push(ui().badCount(config.maxFiles));
           break;
         }
-        if (!config.fileTypes.includes(file.name.split(".").pop().toLowerCase())) problems.push(ui().badType(file.name));
+        if (!types.includes(file.name.split(".").pop().toLowerCase())) problems.push(ui().badType(file.name));
         else if (file.size > config.maxFileBytes) problems.push(ui().badSize(file.name, megabytes));
         else if (!file.size) problems.push(ui().badUpload(file.name));
         else queue.push(file);
@@ -861,17 +915,25 @@
     return el("div", { className: "layout" }, steps, form);
   }
 
+  function drawLanguages() {
+    const box = document.querySelector(".langs");
+    if (Array.from(box.querySelectorAll("button"), (button) => button.dataset.lang).join() !== languages().join()) {
+      box.replaceChildren(...languages().flatMap((code, index) => [
+        index ? el("span", { "aria-hidden": "true" }, "/") : null,
+        el("button", { type: "button", "data-lang": code, lang: code, "aria-label": NAMES[code][1] }, el("span", {}, NAMES[code][0])),
+      ]).filter(Boolean));
+    }
+    box.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.lang === lang)));
+  }
+
   function render(moved = false) {
     // Without a personal link the page is English only and has no language switch.
     const bare = view.name === "noKey";
     root.classList.toggle("no-key", bare);
     root.lang = bare ? "en" : lang;
     const policy = document.getElementById("foot-privacy");
-    if (policy) policy.textContent = lang === "el" && !bare ? "Πολιτική απορρήτου" : "Privacy policy";
-    document.querySelectorAll(".langs button").forEach((button) => {
-      button.disabled = false;
-      button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
-    });
+    if (policy) policy.textContent = { el: "Πολιτική απορρήτου", ru: "Конфиденциальность" }[bare ? "en" : lang] || "Privacy policy";
+    drawLanguages();
     let content;
     if (view.name === "loading") content = el("p", { className: "loading", role: "status" }, ui().loading);
     else if (view.name === "noKey") content = notice(...UI.en.noKey);
@@ -915,13 +977,13 @@
   document.querySelector(".logo")?.addEventListener("pointerenter", runLogo);
   setTimeout(runLogo, 600);
 
-  document.querySelectorAll(".langs button").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (uploads && view.name === "form") return status(ui().wait);
-      lang = button.dataset.lang;
-      try { localStorage.setItem("mothe-brief-lang", lang); } catch {}
-      render();
-    });
+  document.querySelector(".langs").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (uploads && view.name === "form") return status(ui().wait);
+    lang = button.dataset.lang;
+    try { localStorage.setItem("mothe-brief-lang", lang); } catch {}
+    render();
   });
 
   // A different personal link in the same tab must not reuse this one's answers.
@@ -937,6 +999,7 @@
     try {
       if (!endpoint) throw new Error("The form is not connected yet");
       config = await call("load");
+      lang = pickLanguage();
       storageKey = `mothe-brief:${config.id}`;
       state = restore();
       save();
