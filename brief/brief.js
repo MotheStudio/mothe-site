@@ -21,7 +21,7 @@
       left: (n) => `${n} to answer`,
       complete: "complete",
       photo: "A woman in a field at dusk holds a glowing green box with the letter m. Moths fly towards the light.",
-      draftAt: (time) => `Draft saved ${time}`,
+      draftAt: (time) => `Draft saved in this browser at ${time}. You can close the page and come back later.`,
       next: "Next",
       back: "Back",
       send: "Send the brief",
@@ -68,7 +68,7 @@
       left: (n) => (n === 1 ? "Λείπει 1" : `Λείπουν ${n}`),
       complete: "ολοκληρώθηκε",
       photo: "Μια γυναίκα σε ένα χωράφι το σούρουπο κρατά ένα φωτεινό πράσινο κουτί με το γράμμα m. Νυχτοπεταλούδες πετούν προς το φως.",
-      draftAt: (time) => `Αποθηκεύτηκε ${time}`,
+      draftAt: (time) => `Το πρόχειρο αποθηκεύτηκε σε αυτόν τον browser στις ${time}. Μπορείτε να κλείσετε τη σελίδα και να συνεχίσετε αργότερα.`,
       next: "Επόμενο",
       back: "Πίσω",
       send: "Αποστολή",
@@ -114,7 +114,7 @@
       left: (n) => `Осталось ${n}`,
       complete: "готово",
       photo: "Женщина в поле в сумерках держит светящийся зелёный куб с буквой m. К свету летят мотыльки.",
-      draftAt: (time) => `Сохранено в ${time}`,
+      draftAt: (time) => `Черновик сохранён в этом браузере в ${time}. Можно закрыть страницу и вернуться позже.`,
       next: "Далее",
       back: "Назад",
       send: "Отправить",
@@ -242,7 +242,7 @@
       localStorage.setItem(storageKey, JSON.stringify(state));
       canSave = true;
       savedAt = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-      app.querySelectorAll(".saved-at").forEach((stamp) => { stamp.textContent = ui().draftAt(savedAt); });
+      app.querySelectorAll(".saved").forEach((note) => { note.textContent = ui().draftAt(savedAt); });
     } catch {
       canSave = false;
     }
@@ -883,9 +883,7 @@
         el("span", { className: "t" }, plain(tr(item.title))),
         el("span", { className: "left", "aria-hidden": "true" }),
         el("span", { className: "light", "aria-hidden": "true" }),
-        el("span", { className: "sr" }))))),
-      el("p", { className: "saved-at", "aria-hidden": "true" }, savedAt && canSave ? ui().draftAt(savedAt) : ""),
-      el("p", { className: "legend" }, el("span", { className: "req", "aria-hidden": "true" }, "*"), ui().needed));
+        el("span", { className: "sr" }))))));
 
     const form = el("form", {
       noValidate: true,
@@ -900,16 +898,14 @@
       el("p", { className: "kicker mono" }, ui().chapterOf(state.page + 1, pages.length)),
       headline(tr(page.title), page.mark && tr(page.mark)),
       state.page === 0 ? rich(tr(config.brief.intro), "rich lead") : null,
-      // On a phone the legend and the draft time sit in the form, not in the header above it.
-      el("p", { className: "legend only-phone" }, el("span", { className: "req", "aria-hidden": "true" }, "*"), ui().needed),
+      el("p", { className: "legend" }, el("span", { className: "req", "aria-hidden": "true" }, "*"), ui().needed),
       drawItems(page.items),
       el("div", { className: "more-info", "aria-hidden": "true" }, el("label", {}, "Website", trap)),
       el("div", { className: "nav" },
         state.page ? el("button", { type: "button", className: "btn", onclick: () => goTo(state.page - 1) }, ui().back) : null,
         el("button", { type: "submit", className: "btn main" }, last ? ui().send : ui().next)),
       el("p", { className: "status", id: "form-status", role: "status" }),
-      el("p", { className: "saved-at only-phone", "aria-hidden": "true" }, savedAt && canSave ? ui().draftAt(savedAt) : ""),
-      el("p", { className: "saved" }, canSave ? ui().saved : ui().notSaved));
+      el("p", { className: "saved" }, !canSave ? ui().notSaved : savedAt ? ui().draftAt(savedAt) : ui().saved));
 
     return el("div", { className: "layout" }, steps, form);
   }
