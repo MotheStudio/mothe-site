@@ -836,7 +836,7 @@
       const link = items.find((item) => item.inside === question.id);
       app.querySelector(`[data-q="${question.id}"]`)?.toggleAttribute("data-done", isAnswered(question) || Boolean(link && isAnswered(link)));
     }
-    app.querySelectorAll(".steps li").forEach((item, index) => {
+    app.querySelectorAll(".steps ol li").forEach((item, index) => {
       const left = missing(config.brief.pages[index]);
       const on = state.seen.includes(index) && !left;
       const light = item.querySelector(".light");
