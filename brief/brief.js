@@ -958,11 +958,13 @@
         render(true);
       } }, ui().again));
     const icons = ["brief", "contract", "lock", "style"]; // all four face left, like the chapter icons
+    const done = el("span", { className: "done", "aria-hidden": "true" }); // the brief itself is behind them
+    done.innerHTML = TICK;
     return el("div", { className: "sent" },
       el("div", { className: "hello" }, el("p", { className: "pill" }, config.brief.name), headline(ui().thanks), rich(tr(config.brief.thanks)), rich(ui().change, "rich change"), back),
       el("figure", { className: "frame" }, el("img", { src: photo, alt: ui().photo, width: 1200, height: 1490, decoding: "async" })),
       el("section", { className: "path" }, el("h2", {}, ui().path), el("ol", {}, ui().stages.map(([name, text], index) => el("li", {},
-        el("span", { className: "ic" }, picture(icons[index])),
+        el("span", { className: "ic" }, picture(icons[index]), index ? null : done),
         el("span", {}, el("b", {}, name), el("small", {}, text)))))));
   }
 
