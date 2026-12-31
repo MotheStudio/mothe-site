@@ -186,7 +186,10 @@
   // The glass object of a chapter follows from what the chapter asks.
   function iconOf(page, index) {
     const has = (...ids) => page.items.some((item) => ids.includes(item.id));
-    if (!index) return config.brief.pages.flatMap((one) => one.items).some((item) => item.id === "treatments") ? "serum" : "brief"; // beauty brief: its own object
+    if (!index) { // the first chapter opens with an object from the client's own trade
+      const asks = (id) => config.brief.pages.some((one) => one.items.some((item) => item.id === id));
+      return asks("treatments") ? "serum" : asks("couple") ? "crowns" : "brief";
+    }
     if (page.items.some((item) => item.t === "guide" || item.t === "copy")) return "lock";
     if (has("deadline")) return "calendar";
     if (has("likes", "dislikes")) return "style";
