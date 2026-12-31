@@ -222,15 +222,15 @@ h1:focus { outline: 0; }
 @media (max-width: 767.98px) {
   .hero, .hero.first { display: block; padding: 18px 20px 22px; background: radial-gradient(260px 160px at 100% 46%, rgb(196 150 166 / .2), transparent 74%), linear-gradient(215deg, rgb(122 126 172 / .5) 0%, rgb(98 100 140 / .2) 42%, rgb(255 255 255 / .05) 74%); }
   /* On a phone the object is large and cut by the card's edge, and it stands still. */
-  .hero .art { position: absolute; right: -26px; bottom: -30px; width: 150px; height: 150px; animation: none; transform: rotate(-6deg); filter: drop-shadow(0 12px 14px rgb(0 0 0 / .4)); }
-  .hero .art[src*="toast"] { width: 164px; right: -30px; bottom: -34px; }
-  .hero { min-height: 136px; }
-  .hero h1 { margin-top: 22px; padding-right: 112px; font-size: 26px; }
-  .hero.first { min-height: 0; padding-top: 18px; }
-  .hero.first h1 { margin-top: 104px; padding-right: 0; font-size: 28px; }
-  .hero.first .art { right: -44px; top: -40px; bottom: auto; width: auto; height: 214px; margin: 0; transform: rotate(-4deg); }
-  .hero.first .art[src*="crowns"] { right: -40px; top: -46px; height: 216px; }
-  .hero.first .art[src*="cream"] { right: -58px; top: -30px; width: 214px; height: auto; }
+  .hero .art { position: absolute; right: -14px; bottom: -14px; width: 136px; height: 136px; animation: none; transform: rotate(-4deg); filter: drop-shadow(0 12px 14px rgb(0 0 0 / .4)); }
+  .hero .art[src*="toast"] { width: 150px; right: -6px; bottom: -8px; transform: none; }
+  .hero { min-height: 152px; }
+  .hero h1 { margin-top: 22px; padding-right: 124px; font-size: 26px; }
+  .hero.first { min-height: 0; padding-bottom: 158px; }
+  .hero.first h1 { margin-top: 22px; padding-right: 0; font-size: 28px; }
+  .hero.first .art { right: -30px; bottom: -46px; top: auto; width: auto; height: 204px; margin: 0; transform: rotate(-5deg); }
+  .hero.first .art[src*="crowns"] { right: -22px; bottom: -34px; height: 204px; }
+  .hero.first .art[src*="cream"] { right: -22px; bottom: -20px; width: 224px; height: auto; transform: none; }
 }
 
 /* Questions: one card each */
