@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Client portal | mothe</title>
 <link rel="icon" type="image/png" sizes="48x48" href="../favicon.png">
-<link rel="preload" href="portal.bin?v=1" as="fetch" crossorigin>
+<link rel="preload" href="portal.bin?v=mybj8mqe" as="fetch" crossorigin>
 <style>
 html{background:#141412;color:#f4f1ea;font:16px/1.5 "Familjen Grotesk",Commissioner,system-ui,sans-serif;color-scheme:dark}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center}
@@ -43,14 +43,18 @@ button{background:#cdf7a6;color:#141412;font-weight:500;cursor:pointer}
   const get = k => { try { return localStorage.getItem(k) } catch(e) { return null } }, put = (k,v) => { try { v===null ? localStorage.removeItem(k) : localStorage.setItem(k,v) } catch(e) {} };
   const l = T[get("pl")] ? get("pl") : T[navigator.language.slice(0,2)] ? navigator.language.slice(0,2) : "en", t = T[l];
   document.documentElement.lang = l;
-  const file = fetch("portal.bin?v=1").then(r => { if(!r.ok) throw 0; return r.arrayBuffer() }); file.catch(()=>{});
-  async function open(code){
-    const d = new Uint8Array(await file), S = crypto.subtle;
+  const file = fetch("portal.bin?v=mybj8mqe").then(r => { if(!r.ok) throw 0; return r.arrayBuffer() }); file.catch(()=>{});
+  async function unlock(buf, code){
+    const d = new Uint8Array(buf), S = crypto.subtle;
     const base = await S.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
     const key = await S.deriveKey({name:"PBKDF2",salt:d.slice(0,16),iterations:600000,hash:"SHA-256"}, base, {name:"AES-GCM",length:256}, false, ["decrypt"]);
-    let zip; try { zip = await S.decrypt({name:"AES-GCM",iv:d.slice(16,28)}, key, d.slice(28)); } catch(e) { return false; }
+    return S.decrypt({name:"AES-GCM",iv:d.slice(16,28)}, key, d.slice(28));
+  }
+  async function open(code){
+    const buf = await file; let zip; try { zip = await unlock(buf, code); } catch(e) { return false; }
     const html = await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     put(store, code);
+    window.portalFile = async n => { const r = await fetch(n + ".bin", {cache:"no-cache"}); if(!r.ok) throw 0; return unlock(await r.arrayBuffer(), code); };
     if(/^#k=/.test(location.hash)) history.replaceState(null, "", location.pathname + "#home");
     document.open(); document.write(html); document.close();
     return true;
