@@ -238,8 +238,8 @@
   // with one channel the button opens it, with several it opens a small menu, as in the portal.
   const CHANNELS = [
     ["mail", "mailto:hello@mothe.studio"],
-    ["Telegram", ""],
-    ["WhatsApp", ""],
+    ["Telegram", "https://t.me/kseniiavz"],
+    ["WhatsApp", "https://wa.me/447858325966"],
   ];
   const CHAT = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 3h14v10H8l-3.5 3v-3H2z"/></svg>';
   const NEXT = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.500"/></svg>';
