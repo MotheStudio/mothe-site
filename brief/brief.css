@@ -149,8 +149,10 @@ html.no-key .langs { display: none; }
   .steps button .light, .steps button[aria-current] .light { position: static; grid-area: 1 / 2; display: none; height: 20px; background: none; color: var(--phosphor); }
   .steps button .light[data-on], .steps button[aria-current] .light[data-on] { display: grid; place-items: center; background: none; }
   .steps .light svg { display: block; }
-  .steps .mail { display: block; margin-top: auto; padding: 11px 14px; border-radius: 14px; background: var(--surf); text-decoration: none; }
+  .steps .mail { display: grid; grid-template-columns: minmax(0, 1fr) 22px; align-items: center; gap: 10px; margin-top: auto; padding: 11px 10px; border-radius: 14px; background: var(--surf); text-decoration: none; }
   .steps .mail:hover { background: var(--surf-h); color: inherit; }
+  .steps .mail i { display: grid; place-items: center; color: var(--smoke); transition: color .2s, transform .2s; }
+  .steps .mail:hover i { color: var(--paper); transform: translate(2px, -2px); }
   .steps .mail b { display: block; font-size: 14px; font-weight: 500; line-height: 1.3; }
   .steps .mail small { display: block; overflow: hidden; color: var(--smoke); font-size: 13px; text-overflow: ellipsis; }
 
