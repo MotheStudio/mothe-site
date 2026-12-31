@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- A client portal. portal.bin is encrypted; the key is only in the client's personal link. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Client portal | mothe</title>
+<link rel="icon" type="image/png" sizes="48x48" href="../favicon.png">
+<link rel="preload" href="portal.bin?v=mybtnai9" as="fetch" crossorigin>
+<style>
+html{background:#141412;color:#f4f1ea;font:16px/1.5 "Familjen Grotesk",Commissioner,system-ui,sans-serif;color-scheme:dark}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center}
+main{width:min(360px,calc(100vw - 48px))}
+h1{font-size:28px;font-weight:500;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 20px;color:#a6a297}
+form{display:grid;gap:10px}
+input,button{font:inherit;height:48px;border-radius:24px;border:0;padding:0 20px;box-sizing:border-box;width:100%}
+input{background:#22211e;color:#f4f1ea}
+button{background:#cdf7a6;color:#141412;font-weight:500;cursor:pointer}
+:focus-visible{outline:2px solid #cdf7a6;outline-offset:2px}
+#err{color:#f4f1ea;margin:0;min-height:24px;font-size:14px}
+#load{width:36px;height:36px;border-radius:50%;background:#cdf7a6;filter:blur(6px);animation:g 1.6s ease-in-out infinite}
+@keyframes g{50%{opacity:.25;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){#load{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="load" role="status" aria-label="Loading"></div>
+<main id="ask" hidden>
+<h1 id="h"></h1><p id="s"></p>
+<form id="f"><input id="c" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="b"></button><p id="err" role="alert"></p></form>
+</main>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id), store = "portal:" + location.pathname;
+  const T = {
+    ru:["Клиентский портал","Откройте личную ссылку от студии или введите код из неё.","Код из ссылки","Открыть","Код не подошёл. Проверьте его или напишите студии.","Не получилось загрузить портал. Обновите страницу."],
+    en:["Client portal","Open your personal link from the studio, or enter the code from it.","Code from the link","Open","That code didn’t work. Check it or message the studio.","The portal didn’t load. Refresh the page."],
+    el:["Πύλη πελάτη","Ανοίξτε τον προσωπικό σας σύνδεσμο ή γράψτε τον κωδικό που περιέχει.","Κωδικός από τον σύνδεσμο","Άνοιγμα","Ο κωδικός δεν ταιριάζει. Ελέγξτε τον ή γράψτε μας.","Η πύλη δεν φορτώθηκε. Ανανεώστε τη σελίδα."]};
+  const get = k => { try { return localStorage.getItem(k) } catch(e) { return null } }, put = (k,v) => { try { v===null ? localStorage.removeItem(k) : localStorage.setItem(k,v) } catch(e) {} };
+  const l = T[get("pl")] ? get("pl") : T[navigator.language.slice(0,2)] ? navigator.language.slice(0,2) : "en", t = T[l];
+  document.documentElement.lang = l;
+  const file = fetch("portal.bin?v=mybtnai9").then(r => { if(!r.ok) throw 0; return r.arrayBuffer() }); file.catch(()=>{});
+  async function unlock(buf, code){
+    const d = new Uint8Array(buf), S = crypto.subtle;
+    const base = await S.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+    const key = await S.deriveKey({name:"PBKDF2",salt:d.slice(0,16),iterations:600000,hash:"SHA-256"}, base, {name:"AES-GCM",length:256}, false, ["decrypt"]);
+    return S.decrypt({name:"AES-GCM",iv:d.slice(16,28)}, key, d.slice(28));
+  }
+  async function open(code){
+    const buf = await file; let zip; try { zip = await unlock(buf, code); } catch(e) { return false; }
+    const html = await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    put(store, code);
+    window.portalFile = async n => { const r = await fetch(n + ".bin", {cache:"no-cache"}); if(!r.ok) throw 0; return unlock(await r.arrayBuffer(), code); };
+    if(/^#k=/.test(location.hash)) history.replaceState(null, "", location.pathname + "#home");
+    document.open(); document.write(html); document.close();
+    return true;
+  }
+  function ask(msg){ $("h").textContent=t[0]; $("s").textContent=t[1]; $("c").placeholder=t[2]; $("c").setAttribute("aria-label",t[2]); $("b").textContent=t[3]; $("err").textContent=msg||""; $("load").hidden=true; $("ask").hidden=false; }
+  $("f").onsubmit = async e => { e.preventDefault(); const v=$("c").value.trim().replace(/^.*#k=/,"").toLowerCase(); if(!v){ $("c").focus(); return; } $("ask").hidden=true; $("load").hidden=false; try { if(!await open(v)){ ask(t[4]); $("c").select(); } } catch(x) { ask(t[5]); } };
+  const code = (location.hash.match(/^#k=(.+)/)||[])[1] || get(store);
+  if(!code) return ask();
+  try { if(!await open(code)){ put(store,null); ask(t[4]); } } catch(e) { ask(t[5]); }
+})();
+</script>
+</body>
+</html>
