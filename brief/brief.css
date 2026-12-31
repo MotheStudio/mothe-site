@@ -83,10 +83,10 @@ p, li { text-wrap: pretty; }
 .wordmark { display: block; width: 100%; height: auto; overflow: visible; fill: currentColor; }
 
 .langs { display: flex; padding: 3px; border-radius: 99px; background: rgb(0 0 0 / .3); }
-.langs button { display: grid; place-items: center; min-width: 44px; height: 38px; padding: 0 10px; border-radius: 99px; color: var(--smoke); font-size: 14px; font-weight: 500; }
+.langs button { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 99px; color: var(--smoke); font-size: 14px; font-weight: 500; }
 .langs button:hover { color: var(--paper); }
 .langs button[aria-pressed="true"] { background: var(--surf-h); color: var(--paper); }
-html.no-key .langs { display: none; }
+html.no-key .langs, html.no-langs .langs { visibility: hidden; }
 
 /* Layout */
 
@@ -103,10 +103,11 @@ html.no-key .langs { display: none; }
 .steps .now { display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; font-size: 14px; line-height: 1.3; color: var(--smoke); }
 .steps .now b { overflow: hidden; font-weight: 500; color: var(--paper); text-overflow: ellipsis; white-space: nowrap; }
 .steps .now span { flex: none; }
+.togo[data-ready] { color: var(--phosphor); }
 .steps ol { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-.steps button { position: relative; display: block; width: 100%; height: 34px; padding: 0; }
+.steps button { position: relative; display: block; width: 100%; height: 44px; margin-top: -4px; padding: 0; }
 .steps button .t, .steps button .left { display: none; }
-.steps .light { position: absolute; left: 0; right: 0; top: 14px; height: 5px; border-radius: 5px; background: rgb(244 241 234 / .18); transition: background-color .3s; }
+.steps .light { position: absolute; left: 0; right: 0; top: 20px; height: 5px; border-radius: 5px; background: rgb(244 241 234 / .18); transition: background-color .3s; }
 .steps .light svg { display: none; }
 .steps button[aria-current] .light { background: var(--paper); }
 .steps .light[data-on] { background: var(--phosphor); }
@@ -136,10 +137,14 @@ html.no-key .langs { display: none; }
   .steps .who { display: block; padding: 0 10px 18px; }
   .steps .client { font-size: 15px; font-weight: 500; line-height: 1.3; }
   .steps .what { color: var(--smoke); font-size: 14px; line-height: 1.35; margin-top: 2px; }
+  .steps .who .togo { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--mist); font-size: 13px; line-height: 1.3; }
+  .steps .who .togo::before { flex: none; width: 6px; height: 6px; border-radius: 50%; content: ""; background: var(--smoke); }
+  .steps .who .togo[data-ready] { color: var(--phosphor); }
+  .steps .who .togo[data-ready]::before { background: var(--phosphor); }
   .steps .now { display: none; }
   .steps ol { display: flex; flex-direction: column; gap: 2px; margin: 0 -4px; padding: 4px; overflow-y: auto; }
   .steps li { flex: none; }
-  .steps button { display: grid; grid-template-columns: minmax(0, 1fr) 22px; align-items: center; gap: 10px; height: auto; min-height: 38px; padding: 7px 10px; border-radius: 10px; color: var(--mist); font-size: 15px; line-height: 1.35; text-align: left; }
+  .steps button { display: grid; grid-template-columns: minmax(0, 1fr) 22px; align-items: center; gap: 10px; height: auto; margin-top: 0; min-height: 38px; padding: 7px 10px; border-radius: 10px; color: var(--mist); font-size: 15px; line-height: 1.35; text-align: left; }
   .steps button:hover { background: rgb(244 241 234 / .05); color: var(--paper); }
   .steps button[aria-current] { background: var(--surf); color: var(--paper); }
   .steps button .t { display: block; }
@@ -247,6 +252,7 @@ h1:focus { outline: 0; }
 .field:hover { border-color: var(--line-2); }
 .field:focus, .field:focus-visible { border-color: transparent; outline: 1.5px solid rgb(244 241 234 / .55); outline-offset: -1.5px; }
 textarea.field { resize: none; overflow: hidden; }
+textarea.field.tall { min-height: 96px; }
 
 /* Date field and our own calendar */
 .date-wrap { position: relative; max-width: 340px; }
@@ -363,6 +369,22 @@ details .rich { padding: 2px 0 22px; color: var(--mist); font-size: 15px; }
 .notice h1 { margin-top: 0; }
 .notice .rich { color: var(--mist); }
 .notice .btn { margin-top: 6px; }
+/* The outline shown while the brief is on its way */
+.wait .frame-w { width: 100%; max-width: 760px; margin-inline: auto; }
+.wait .hero { min-height: 150px; }
+.wait .steps li { position: relative; height: 40px; }
+.wait .steps .light { top: 18px; }
+.wait .pill::before { animation: glow 1.6s ease-in-out infinite; }
+.bone { display: block; height: 14px; max-width: 100%; border-radius: 8px; background: rgb(244 241 234 / .09); animation: breathe 1.6s ease-in-out infinite; }
+.bone.big { width: min(280px, 70%); height: 30px; margin: 16px 0 14px; border-radius: 10px; }
+.bone.field-b { height: 48px; margin-top: 18px; border-radius: 12px; background: rgb(0 0 0 / .26); }
+@keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (min-width: 1024px) {
+  .wait .frame-w { max-width: 860px; }
+  .wait .steps ol { gap: 6px; padding-top: 8px; }
+  .wait .steps li { height: 30px; border-radius: 10px; background: rgb(244 241 234 / .045); }
+  .wait .steps .light { display: none; }
+}
 .loading { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60vh; color: var(--smoke); }
 .loading::before { width: 10px; height: 10px; border-radius: 50%; content: ""; background: var(--phosphor); animation: glow 1.6s ease-in-out infinite; }
 @keyframes glow { 0%, 100% { opacity: .35; box-shadow: 0 0 0 0 rgb(205 247 166 / .35); } 50% { opacity: 1; box-shadow: 0 0 18px 4px rgb(205 247 166 / .35); } }
@@ -372,6 +394,10 @@ details .rich { padding: 2px 0 22px; color: var(--mist); font-size: 15px; }
 .sent .hello h1 { font-size: 32px; }
 .sent .hello > .rich { width: 100%; margin-top: 12px; color: var(--mist); }
 .sent .rich .sub { margin-top: 14px; }
+.sent .hello > .change { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--smoke); font-size: 15px; }
+.again { margin-top: 8px; color: var(--smoke); font-size: 15px; }
+.link { min-height: 44px; padding: 0; color: var(--mist); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.link:hover { color: var(--phosphor); }
 .sent .rich ol { gap: 10px; }
 .sent .rich ol li { color: var(--paper); }
 .frame { overflow: hidden; border-radius: 24px; background: var(--surf); aspect-ratio: 4 / 3; }

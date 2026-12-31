@@ -11,7 +11,7 @@
     en: {
       loading: "Opening your brief…",
       noKey: ["This brief opens from a personal link", "Please use the full link we sent you. If it doesn’t work, write to hello@mothe.studio."],
-      failed: ["The brief didn’t load", "Please check your connection and try again. If it still doesn’t work, write to hello@mothe.studio."],
+      failed: ["We couldn’t open the brief", "Please check your connection and try again. If it still doesn’t work, write to hello@mothe.studio."],
       retry: "Try again",
       steps: "Chapters",
       chapterOf: (now, all) => `Chapter ${now} of ${all}`,
@@ -27,11 +27,11 @@
       sending: "Sending…",
       saved: "Your answers are saved as a draft in this browser. You can close the page and come back later.",
       notSaved: "This browser doesn’t save drafts. Please finish the brief without closing the page.",
-      required: "One answer needed here",
-      requiredChoice: "One choice needed here",
-      otherEmpty: "Your own answer goes here",
-      link: "A full link, please: https://…",
-      email: "A full email address, please",
+      required: "Please answer this one",
+      requiredChoice: "Please pick an option",
+      otherEmpty: "Please write your own answer",
+      link: "Please paste the full link, starting with https://",
+      email: "Please check the email address",
       pickDate: "Choose a date",
       clearDate: "Clear",
       prevMonth: "Previous month",
@@ -46,13 +46,18 @@
       badType: (name) => `${name}: this file type isn’t accepted.`,
       badSize: (name, mb) => `${name}: the file is larger than ${mb} MB.`,
       badCount: (count) => `You can add up to ${count} files here.`,
-      badUpload: (name) => `${name} didn’t upload. Please try again.`,
+      badUpload: (name) => `We couldn’t upload ${name}. Please try again.`,
       wait: "Please wait until the files have uploaded.",
       copy: "Copy",
       copied: "Copied",
-      check: "A few answers are still missing. They are marked.",
-      sendFailed: "The brief wasn’t sent. Your answers are still here. Please try again.",
-      thanks: "Thank you, we have your brief",
+      check: "A few answers are still missing. We’ve marked them for you.",
+      sendFailed: "We couldn’t send the brief. Your answers are safe, so please try again.",
+      thanks: "Thanks, we’ve got your brief",
+      toGo: (n) => (n === 1 ? "1 answer to go" : `${n} answers to go`),
+      allSet: "Ready to send",
+      sentOn: (date) => `You sent this brief on ${date}.`,
+      change: "Need to change an answer? Just write to hello@mothe.studio.",
+      again: "Fill it in again",
       needed: "Required",
       write: "Write to the studio",
       path: "From the brief to your portal",
@@ -74,7 +79,7 @@
       next: "Επόμενο",
       back: "Πίσω",
       send: "Αποστολή",
-      sending: "Αποστολή…",
+      sending: "Στέλνουμε…",
       saved: "Οι απαντήσεις σας αποθηκεύονται ως πρόχειρο σε αυτόν τον browser. Μπορείτε να κλείσετε τη σελίδα και να συνεχίσετε αργότερα.",
       notSaved: "Αυτός ο browser δεν αποθηκεύει πρόχειρα. Ολοκληρώστε το ερωτηματολόγιο χωρίς να κλείσετε τη σελίδα.",
       required: "Απαντήστε σε αυτή την ερώτηση.",
@@ -100,9 +105,14 @@
       wait: "Περιμένετε να ολοκληρωθεί το ανέβασμα των αρχείων.",
       copy: "Αντιγραφή",
       copied: "Αντιγράφηκε",
-      check: "Λείπουν κάποιες απαντήσεις. Ελέγξτε τις ερωτήσεις που έχουν σημειωθεί.",
+      check: "Λείπουν κάποιες απαντήσεις. Τις έχουμε σημειώσει για εσάς.",
       sendFailed: "Το ερωτηματολόγιο δεν στάλθηκε. Οι απαντήσεις σας είναι ακόμη εδώ. Δοκιμάστε ξανά.",
-      thanks: "Σας ευχαριστούμε, λάβαμε τις απαντήσεις σας",
+      thanks: "Ευχαριστούμε, λάβαμε τις απαντήσεις σας",
+      toGo: (n) => (n === 1 ? "Απομένει 1 απάντηση" : `Απομένουν ${n} απαντήσεις`),
+      allSet: "Έτοιμο για αποστολή",
+      sentOn: (date) => `Στείλατε το ερωτηματολόγιο στις ${date}.`,
+      change: "Θέλετε να αλλάξετε κάποια απάντηση; Γράψτε μας στο hello@mothe.studio.",
+      again: "Συμπληρώστε το ξανά",
       needed: "Υποχρεωτικό",
       write: "Γράψτε στο στούντιο",
       path: "Από το ερωτηματολόγιο στο portal σας",
@@ -126,11 +136,11 @@
       sending: "Отправляем…",
       saved: "Ответы сохраняются как черновик в этом браузере. Можно закрыть страницу и вернуться позже.",
       notSaved: "Этот браузер не сохраняет черновики. Пожалуйста, заполните бриф, не закрывая страницу.",
-      required: "Здесь нужен ответ",
-      requiredChoice: "Выберите вариант",
+      required: "Ответьте, пожалуйста, на этот вопрос",
+      requiredChoice: "Выберите, пожалуйста, вариант",
       otherEmpty: "Напишите свой вариант",
       link: "Вставьте ссылку целиком: https://…",
-      email: "Напишите адрес почты целиком",
+      email: "Проверьте, пожалуйста, адрес почты",
       pickDate: "Выберите дату",
       clearDate: "Очистить",
       prevMonth: "Предыдущий месяц",
@@ -149,9 +159,14 @@
       wait: "Подождите, пока загрузятся файлы.",
       copy: "Копировать",
       copied: "Скопировано",
-      check: "Не хватает нескольких ответов. Мы их отметили.",
-      sendFailed: "Бриф не отправился. Ваши ответы на месте, попробуйте ещё раз.",
-      thanks: "Спасибо, ваш бриф у нас",
+      check: "Не хватает нескольких ответов. Мы отметили, где именно.",
+      sendFailed: "Не получилось отправить бриф. Ответы на месте, попробуйте ещё раз.",
+      thanks: "Спасибо, бриф у нас",
+      toGo: (n) => `Осталось ответов: ${n}`,
+      allSet: "Можно отправлять",
+      sentOn: (date) => `Вы отправили бриф ${date}.`,
+      change: "Хотите что-то поправить? Напишите на hello@mothe.studio.",
+      again: "Заполнить заново",
       needed: "Обязательно",
       write: "Написать в студию",
       path: "От брифа к вашему порталу",
@@ -179,7 +194,14 @@
   const LOCALES = { en: "en-GB", el: "el-GR", ru: "ru-RU" };
   const tr = (texts) => texts[ORDER.indexOf(lang)] || texts[0];
   // Each client's script file can choose its own languages.
-  const languages = () => config?.brief.langs || ["en", "el"];
+  const languages = () => config?.brief.langs || known?.langs || ["en", "el"];
+  // What this browser remembers of the brief behind the link, so that the next visit opens in the right languages at once.
+  const metaKey = `mothe-brief-meta:${key}`;
+  let known = null;
+  try {
+    const meta = JSON.parse(localStorage.getItem(metaKey));
+    if (meta && Array.isArray(meta.langs) && meta.langs.every((code) => ORDER.includes(code))) known = { langs: meta.langs, name: String(meta.name || "").slice(0, 80), chapters: Math.min(Math.max(meta.chapters | 0, 1), 12) };
+  } catch {}
 
   const TICK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.500l3.200 3.200L13 4.800"/></svg>';
   const OUT = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg>';
@@ -380,7 +402,7 @@
   function textQuestion(question) {
     const long = question.t === "long";
     const field = el(long ? "textarea" : "input", {
-      className: "field",
+      className: long && question.big ? "field tall" : "field",
       id: `f-${question.id}`,
       name: question.id,
       type: long ? undefined : question.email ? "email" : { short: "text", link: "url" }[question.t],
@@ -539,6 +561,8 @@
     return el("div", { className: "q", "data-q": question.id }, el("label", { for: field.id, id: `${question.id}-label` }, title(question)), hint(question), wrap);
   }
 
+  const SOLO = ["unsure", "later", "ask", "none"];
+
   function choiceQuestion(question) {
     const many = question.t === "many";
     const picked = () => [].concat(state.answers[question.id] || []);
@@ -571,7 +595,10 @@
           if (many) {
             const chosen = picked().filter((item) => item !== id);
             if (event.target.checked) chosen.push(id);
-            answer(question, options.map(([item]) => item).filter((item) => chosen.includes(item)));
+            // "Not sure yet" and "none yet" can't stand beside a real choice.
+            const kept = event.target.checked && SOLO.includes(id) ? [id] : chosen.filter((item) => !SOLO.includes(item) || item === id);
+            answer(question, options.map(([item]) => item).filter((item) => kept.includes(item)));
+            list.querySelectorAll("input[type=checkbox]").forEach((input) => { input.checked = picked().includes(input.value); });
           } else {
             answer(question, id);
           }
@@ -772,6 +799,11 @@
       count.textContent = left || "";
       item.querySelector(".sr").textContent = on ? `, ${ui().complete}` : left ? `, ${ui().left(left)}` : "";
     });
+    const all = config.brief.pages.reduce((sum, page) => sum + missing(page), 0);
+    app.querySelectorAll(".togo").forEach((line) => {
+      line.textContent = all ? ui().toGo(all) : ui().allSet;
+      line.toggleAttribute("data-ready", !all);
+    });
   }
 
   function status(text, bad = true) {
@@ -833,7 +865,10 @@
       const { draft } = state;
       const result = await call("submit", { draft, lang, answers, other: state.other, website: trap.value, later: true });
       if (result.finish) finish(draft);
-      try { localStorage.removeItem(storageKey); } catch {}
+      try {
+        localStorage.removeItem(storageKey);
+        localStorage.setItem(sentKey(), new Date().toISOString());
+      } catch {}
       sending = false;
       view = { name: "thanks" };
       render(true);
@@ -865,10 +900,20 @@
   }
 
   // After sending: what happens next, and the way from the brief to the client's own portal.
+  const sentKey = () => `mothe-brief-sent:${config.id}`;
+
   function drawSent() {
+    // On a later visit: when it was sent, and a way to start over.
+    const back = view.sentAt && el("p", { className: "again" },
+      ui().sentOn(new Intl.DateTimeFormat(LOCALES[lang], { day: "numeric", month: "long", year: "numeric" }).format(new Date(view.sentAt)).replace(/\s*г\.$/, "")), " ",
+      el("button", { type: "button", className: "link", onclick: () => {
+        try { localStorage.removeItem(sentKey()); } catch {}
+        view = { name: "form" };
+        render(true);
+      } }, ui().again));
     const icons = ["brief", "contract", "lock", "style"]; // all four face left, like the chapter icons
     return el("div", { className: "sent" },
-      el("div", { className: "hello" }, el("p", { className: "pill" }, config.brief.name), headline(ui().thanks), rich(tr(config.brief.thanks))),
+      el("div", { className: "hello" }, el("p", { className: "pill" }, config.brief.name), headline(ui().thanks), rich(tr(config.brief.thanks)), rich(ui().change, "rich change"), back),
       el("figure", { className: "frame" }, el("img", { src: photo, alt: ui().photo, width: 1200, height: 1490, decoding: "async" })),
       el("section", { className: "path" }, el("h2", {}, ui().path), el("ol", {}, ui().stages.map(([name, text], index) => el("li", {},
         el("span", { className: "ic" }, picture(icons[index])),
@@ -891,8 +936,8 @@
     const arrow = el("i");
     arrow.innerHTML = OUT;
     const steps = el("nav", { className: "steps", "aria-label": ui().steps },
-      el("div", { className: "who" }, el("p", { className: "client" }, config.brief.name), el("p", { className: "what" }, tr(config.brief.title))),
-      el("p", { className: "now", "aria-hidden": "true" }, el("b", {}, config.brief.name), el("span", {}, tr(config.brief.title))),
+      el("div", { className: "who" }, el("p", { className: "client" }, config.brief.name), el("p", { className: "what" }, tr(config.brief.title)), el("p", { className: "togo" })),
+      el("p", { className: "now", "aria-hidden": "true" }, el("b", {}, config.brief.name), el("span", { className: "togo" })),
       el("ol", {}, pages.map((item, index) => el("li", {}, el("button", {
         type: "button",
         "aria-current": index === state.page ? "step" : undefined,
@@ -906,6 +951,8 @@
 
     const form = el("form", {
       noValidate: true,
+      // Enter in a one-line field must not jump to the next chapter or send the brief.
+      onkeydown: (event) => { if (event.key === "Enter" && event.target.matches("input")) event.preventDefault(); },
       onsubmit: (event) => {
         event.preventDefault();
         if (sending) return;
@@ -944,17 +991,30 @@
     // Without a personal link the page is English only and has no language switch.
     const bare = view.name === "noKey";
     root.classList.toggle("no-key", bare);
+    // On a first visit the languages aren't known before the brief arrives.
+    root.classList.toggle("no-langs", view.name === "loading" && !known);
     root.lang = bare ? "en" : lang;
     const policy = document.getElementById("foot-privacy");
     if (policy) policy.textContent = { el: "Πολιτική απορρήτου", ru: "Конфиденциальность" }[bare ? "en" : lang] || "Privacy policy";
     drawLanguages();
+    document.title = config && !bare ? `${tr(config.brief.title)} · ${config.brief.name} | mothe` : "Brief | mothe";
     let content;
-    if (view.name === "loading") content = el("p", { className: "loading", role: "status" }, ui().loading);
+    // Until the brief arrives: its outline, in the shape of the page to come.
+    if (view.name === "loading") {
+      content = el("div", { className: "layout wait" },
+        el("div", { className: "steps", "aria-hidden": "true" },
+          el("div", { className: "who" }, known?.name ? el("p", { className: "client" }, known.name) : el("i", { className: "bone", style: "width:150px" }), el("i", { className: "bone", style: "width:110px;margin-top:10px" })),
+          el("p", { className: "now" }, known?.name ? el("b", {}, known.name) : el("i", { className: "bone", style: "width:120px" })),
+          el("ol", {}, Array.from({ length: known?.chapters || 5 }, () => el("li", {}, el("span", { className: "light" }))))),
+        el("div", { className: "panel" }, el("div", { className: "frame-w" },
+          el("div", { className: "hero" }, el("div", {}, el("p", { className: "pill", role: "status" }, ui().loading), el("i", { className: "bone big" }), el("i", { className: "bone", style: "width:min(420px,80%)" }))),
+          el("div", { className: "items" }, [0, 1, 2].map(() => el("div", { className: "q" }, el("i", { className: "bone", style: "width:min(300px,60%)" }), el("i", { className: "bone field-b" })))))));
+    }
     else if (view.name === "noKey") content = notice(...UI.en.noKey);
     else if (view.name === "failed") content = notice(...ui().failed, el("button", { type: "button", className: "btn main", onclick: start }, ui().retry));
     else if (view.name === "thanks") content = drawSent();
     else content = drawForm();
-    document.body.classList.toggle("form", view.name === "form");
+    document.body.classList.toggle("form", view.name === "form" || view.name === "loading");
     app.classList.toggle("moved", moved);
     app.replaceChildren(content);
     if (view.name === "form") {
@@ -988,7 +1048,9 @@
     if (uploads && view.name === "form") return status(ui().wait);
     lang = button.dataset.lang;
     try { localStorage.setItem("mothe-brief-lang", lang); } catch {}
+    const at = window.scrollY; // the page is drawn again, the reader stays where they were
     render();
+    window.scrollTo(0, at);
   });
 
   // A different personal link in the same tab must not reuse this one's answers.
@@ -1004,11 +1066,14 @@
     try {
       if (!endpoint) throw new Error("The form is not connected yet");
       config = await call("load");
+      try { localStorage.setItem(metaKey, JSON.stringify({ langs: languages(), name: config.brief.name, chapters: config.brief.pages.length })); } catch {}
       lang = pickLanguage();
       storageKey = `mothe-brief:${config.id}`;
       state = restore();
       save();
-      view = { name: "form" };
+      let sentAt = null;
+      try { sentAt = localStorage.getItem(sentKey()); } catch {}
+      view = sentAt && !Number.isNaN(Date.parse(sentAt)) ? { name: "thanks", sentAt } : { name: "form" };
       if (config.unfinished) finish();
     } catch (error) {
       view = { name: error.code === "key" ? "noKey" : "failed" };
