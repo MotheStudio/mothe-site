@@ -93,6 +93,7 @@ html.no-key .langs, html.no-langs .langs { visibility: hidden; }
 #app { flex: 1; padding: 0 max(var(--edge), env(safe-area-inset-right)) 40px max(var(--edge), env(safe-area-inset-left)); }
 
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding: 4px max(var(--edge), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left)); color: var(--smoke); font-size: 14px; }
+.foot::before { flex: 0 0 100%; height: 1px; margin-bottom: 8px; content: ""; background: var(--line); }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .foot a:hover { color: var(--paper); }
 
@@ -172,8 +173,8 @@ html.no-key .langs, html.no-langs .langs { visibility: hidden; }
 
   .panel { grid-column: 2; min-height: calc(100vh - 24px); margin: 12px 12px 12px 0; padding: 76px 40px 56px; border-radius: 22px; background: radial-gradient(900px 420px at 86% -40px, rgb(98 100 140 / .5), rgb(74 77 100 / .2) 48%, transparent 74%) no-repeat, var(--panel); }
   .layout form { max-width: 860px; }
-  .foot { width: calc(100% - 276px); max-width: 940px; margin: -8px auto 0; padding: 0 40px 12px; transform: translateX(126px); }
-  body:not(.form) .foot { width: 100%; max-width: 1180px; margin-top: 0; padding-inline: 28px; transform: none; }
+  .foot { width: calc(100% - 276px); max-width: 940px; margin: 6px auto 0; padding: 0 40px 12px; transform: translateX(126px); }
+  body:not(.form) .foot { width: 100%; max-width: 1176px; margin-top: 0; padding-inline: 28px; transform: none; }
   body:not(.form) #app { padding: 104px 28px 48px; }
 }
 
