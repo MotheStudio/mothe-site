@@ -1067,10 +1067,33 @@
       lights();
     }
     if (moved) {
-      window.scrollTo(0, 0);
+      toTop();
       app.querySelector("h1")?.focus({ preventScroll: true });
     }
+    stick();
   }
+
+  // Safari on a phone can ignore one scroll call while its bars move or the page is still
+  // gliding, so the page is sent to the top again over the next moments, until a finger lands.
+  function toTop() {
+    const go = () => {
+      window.scrollTo(0, 0);
+      if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+    };
+    const timers = [0, 60, 180, 360].map((wait) => setTimeout(go, wait));
+    const stop = () => timers.forEach(clearTimeout);
+    window.addEventListener("touchstart", stop, { once: true, passive: true });
+    window.addEventListener("wheel", stop, { once: true, passive: true });
+    go();
+    requestAnimationFrame(go);
+  }
+
+  // Marks the chapter bar while it is stuck to the top of a phone screen.
+  function stick() {
+    const bar = app.querySelector(".steps");
+    if (bar) bar.classList.toggle("stuck", window.scrollY > 4 && bar.getBoundingClientRect().top <= 0);
+  }
+  window.addEventListener("scroll", stick, { passive: true });
 
   // The logo's selection runs to the end of the word, rests on "moth" and returns to the m.
   const wordmark = document.querySelector(".wordmark");
