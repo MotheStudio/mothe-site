@@ -188,10 +188,11 @@
     const has = (...ids) => page.items.some((item) => ids.includes(item.id));
     if (!index) { // the first chapter opens with an object from the client's own trade
       const asks = (id) => config.brief.pages.some((one) => one.items.some((item) => item.id === id));
-      return asks("treatments") ? "serum" : asks("couple") ? "crowns" : "brief";
+      return asks("treatments") ? "cream" : asks("couple") ? "crowns" : "brief";
     }
     if (page.items.some((item) => item.t === "guide" || item.t === "copy")) return "lock";
     if (has("deadline")) return "calendar";
+    if (has("treatments")) return "roller";
     if (has("likes", "dislikes")) return "style";
     if (has("goal")) return "goals";
     if (has("concerns", "routines")) return "finder";
