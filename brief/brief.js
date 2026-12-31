@@ -60,6 +60,9 @@
       again: "Fill it in again",
       needed: "Required",
       write: "Write to the studio",
+      reply: "We reply within 1–2 working days",
+      where: "How would you like to reach us?",
+      mailWord: "Email",
       path: "From the brief to your portal",
       stages: [["Brief", "Done. We’re reading your answers."], ["Contract", "We agree on the scope, the dates and the price, and sign."], ["Materials and access", "You send us whatever is still missing for the start."], ["Your portal", "It opens when work begins: files, reports and tasks in one place."]],
     },
@@ -115,6 +118,9 @@
       again: "Συμπληρώστε το ξανά",
       needed: "Υποχρεωτικό",
       write: "Γράψτε στο στούντιο",
+      reply: "Απαντάμε σε 1–2 εργάσιμες",
+      where: "Πού προτιμάτε να μας γράψετε;",
+      mailWord: "Email",
       path: "Από το ερωτηματολόγιο στο portal σας",
       stages: [["Ερωτηματολόγιο", "Έτοιμο. Διαβάζουμε τις απαντήσεις σας."], ["Συμβόλαιο", "Συμφωνούμε το αντικείμενο, τις ημερομηνίες και την τιμή και υπογράφουμε."], ["Υλικό και προσβάσεις", "Μας στέλνετε ό,τι λείπει ακόμη για να ξεκινήσουμε."], ["Το portal σας", "Ανοίγει μόλις ξεκινήσει η δουλειά: αρχεία, αναφορές και εκκρεμότητες σε ένα μέρος."]],
     },
@@ -169,6 +175,9 @@
       again: "Заполнить заново",
       needed: "Обязательно",
       write: "Написать в студию",
+      reply: "Ответим за 1–2 рабочих дня",
+      where: "Куда вам удобнее написать?",
+      mailWord: "Почта",
       path: "От брифа к вашему порталу",
       stages: [["Бриф", "Готово. Мы читаем ваши ответы."], ["Договор", "Согласуем объём, сроки и стоимость и подпишем."], ["Материалы и доступы", "Вы присылаете то, чего ещё не хватает для старта."], ["Ваш портал", "Откроется, когда начнём работу: файлы, отчёты и задачи в одном месте."]],
     },
@@ -224,6 +233,43 @@
   const picture = (name) => el("img", { className: "art", src: `icons/${name}.webp?v=4`, alt: "", decoding: "async" });
 
   // ── Small helpers ──
+
+  // Where a client can write to the studio. A channel with no address is not shown;
+  // with one channel the button opens it, with several it opens a small menu, as in the portal.
+  const CHANNELS = [
+    ["mail", "mailto:hello@mothe.studio"],
+    ["Telegram", ""],
+    ["WhatsApp", ""],
+  ];
+  const CHAT = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 3h14v10H8l-3.5 3v-3H2z"/></svg>';
+  const NEXT = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.500"/></svg>';
+
+  function contactButton() {
+    const open = CHANNELS.filter(([, href]) => href);
+    const icon = el("i");
+    icon.innerHTML = CHAT;
+    const text = el("span", {}, el("b", {}, ui().write), el("small", {}, ui().reply));
+    if (open.length < 2) return el("a", { className: "mail", href: open[0][1] }, icon, text);
+
+    const menu = el("ul", { className: "channels", role: "menu", hidden: true },
+      el("li", { role: "presentation" }, ui().where),
+      open.map(([name, href]) => {
+        const go = el("i");
+        go.innerHTML = NEXT;
+        return el("li", { role: "presentation" }, el("a", { role: "menuitem", href, target: href.startsWith("mailto:") ? undefined : "_blank", rel: "noopener" }, el("span", {}, name === "mail" ? ui().mailWord : name), go));
+      }));
+    const button = el("button", { type: "button", className: "mail", "aria-haspopup": "menu", "aria-expanded": "false" }, icon, text);
+    const show = (on) => {
+      menu.hidden = !on;
+      button.setAttribute("aria-expanded", String(on));
+      if (on) menu.querySelector("a").focus({ preventScroll: true });
+    };
+    button.addEventListener("click", (event) => { event.stopPropagation(); show(menu.hidden); });
+    menu.addEventListener("click", (event) => { if (event.target.closest("a")) show(false); });
+    document.addEventListener("click", (event) => { if (!menu.hidden && !menu.contains(event.target)) show(false); });
+    menu.addEventListener("keydown", (event) => { if (event.key === "Escape") { show(false); button.focus(); } });
+    return el("div", { className: "reach" }, menu, button);
+  }
 
   function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -933,8 +979,7 @@
       node.innerHTML = TICK;
       return node;
     };
-    const arrow = el("i");
-    arrow.innerHTML = OUT;
+    const contact = contactButton();
     const steps = el("nav", { className: "steps", "aria-label": ui().steps },
       el("div", { className: "who" }, el("p", { className: "client" }, config.brief.name), el("p", { className: "what" }, tr(config.brief.title)), el("p", { className: "togo" })),
       el("p", { className: "now", "aria-hidden": "true" }, el("b", {}, config.brief.name), el("span", { className: "togo" })),
@@ -947,7 +992,7 @@
         el("span", { className: "left", "aria-hidden": "true" }),
         light(),
         el("span", { className: "sr" }))))),
-      el("a", { className: "mail", href: "mailto:hello@mothe.studio" }, el("span", {}, el("b", {}, ui().write), el("small", {}, "hello@mothe.studio")), arrow));
+      contact);
 
     const form = el("form", {
       noValidate: true,
