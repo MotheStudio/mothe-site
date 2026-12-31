@@ -205,6 +205,7 @@ h1:focus { outline: 0; }
   .hero h1 { margin-top: 24px; padding-right: 92px; font-size: 26px; }
   .hero.first h1 { margin-top: 90px; padding-right: 0; font-size: 28px; }
   .hero.first .art { right: 10px; top: -22px; width: auto; height: 150px; }
+  .hero.first .art[src*="serum"] { right: 18px; top: 14px; height: 124px; }
 }
 
 /* Questions: one card each */

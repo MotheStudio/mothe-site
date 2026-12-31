@@ -185,7 +185,7 @@
   // The glass object of a chapter follows from what the chapter asks.
   function iconOf(page, index) {
     const has = (...ids) => page.items.some((item) => ids.includes(item.id));
-    if (!index) return "brief";
+    if (!index) return config.brief.pages.flatMap((one) => one.items).some((item) => item.id === "treatments") ? "serum" : "brief"; // beauty brief: its own object
     if (page.items.some((item) => item.t === "guide" || item.t === "copy")) return "lock";
     if (has("deadline")) return "calendar";
     if (has("likes", "dislikes")) return "style";
@@ -193,7 +193,7 @@
     if (has("concerns", "routines")) return "finder";
     return "website";
   }
-  const picture = (name) => el("img", { className: "art", src: `icons/${name}.webp`, alt: "", decoding: "async" });
+  const picture = (name) => el("img", { className: "art", src: `icons/${name}.webp?v=2`, alt: "", decoding: "async" });
 
   // ── Small helpers ──
 
