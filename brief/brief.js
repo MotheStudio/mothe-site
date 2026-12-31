@@ -1042,7 +1042,7 @@
     root.classList.toggle("no-langs", view.name === "loading" && !known);
     root.lang = bare ? "en" : lang;
     const policy = document.getElementById("foot-privacy");
-    if (policy) policy.textContent = { el: "Πολιτική απορρήτου", ru: "Конфиденциальность" }[bare ? "en" : lang] || "Privacy policy";
+    if (policy) policy.textContent = { el: "Πολιτική απορρήτου", ru: "Ваши данные" }[bare ? "en" : lang] || "Privacy policy";
     drawLanguages();
     document.title = config && !bare ? `${tr(config.brief.title)} · ${config.brief.name} | mothe` : "Brief | mothe";
     let content;
