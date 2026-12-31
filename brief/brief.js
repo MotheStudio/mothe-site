@@ -9,9 +9,9 @@
 
   const UI = {
     en: {
-      loading: "Charging the glow…",
-      noKey: ["This brief opens from a personal *link*", "Please use the full link we sent you. If it doesn’t work, write to hello@mothe.studio."],
-      failed: ["The brief didn’t *load*", "Please check your connection and try again. If it still doesn’t work, write to hello@mothe.studio."],
+      loading: "Opening your brief…",
+      noKey: ["This brief opens from a personal link", "Please use the full link we sent you. If it doesn’t work, write to hello@mothe.studio."],
+      failed: ["The brief didn’t load", "Please check your connection and try again. If it still doesn’t work, write to hello@mothe.studio."],
       retry: "Try again",
       steps: "Chapters",
       chapterOf: (now, all) => `Chapter ${now} of ${all}`,
@@ -52,12 +52,16 @@
       copied: "Copied",
       check: "A few answers are still missing. They are marked.",
       sendFailed: "The brief wasn’t sent. Your answers are still here. Please try again.",
-      thanks: "Signal *received*",
+      thanks: "Thank you, we have your brief",
+      needed: "Required",
+      write: "Write to the studio",
+      path: "From the brief to your portal",
+      stages: [["Brief", "Done. We’re reading your answers."], ["Contract", "We agree on the scope, the dates and the price, and sign."], ["Your portal", "It opens when work begins: files, reports and tasks in one place."]],
     },
     el: {
       loading: "Φορτώνουμε το ερωτηματολόγιό σας…",
-      noKey: ["Το ερωτηματολόγιο ανοίγει μόνο με τον προσωπικό σας *σύνδεσμο*", "Χρησιμοποιήστε ολόκληρο τον σύνδεσμο που σας στείλαμε. Αν δεν λειτουργεί, γράψτε μας στο hello@mothe.studio."],
-      failed: ["Το ερωτηματολόγιο δεν *φορτώθηκε*", "Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά. Αν το πρόβλημα συνεχίζεται, γράψτε μας στο hello@mothe.studio."],
+      noKey: ["Το ερωτηματολόγιο ανοίγει μόνο με τον προσωπικό σας σύνδεσμο", "Χρησιμοποιήστε ολόκληρο τον σύνδεσμο που σας στείλαμε. Αν δεν λειτουργεί, γράψτε μας στο hello@mothe.studio."],
+      failed: ["Το ερωτηματολόγιο δεν φορτώθηκε", "Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά. Αν το πρόβλημα συνεχίζεται, γράψτε μας στο hello@mothe.studio."],
       retry: "Δοκιμάστε ξανά",
       steps: "Ενότητες",
       chapterOf: (now, all) => `Ενότητα ${now} από ${all}`,
@@ -98,12 +102,16 @@
       copied: "Αντιγράφηκε",
       check: "Λείπουν κάποιες απαντήσεις. Ελέγξτε τις ερωτήσεις που έχουν σημειωθεί.",
       sendFailed: "Το ερωτηματολόγιο δεν στάλθηκε. Οι απαντήσεις σας είναι ακόμη εδώ. Δοκιμάστε ξανά.",
-      thanks: "Σας *ευχαριστούμε*",
+      thanks: "Σας ευχαριστούμε, λάβαμε τις απαντήσεις σας",
+      needed: "Υποχρεωτικό",
+      write: "Γράψτε στο στούντιο",
+      path: "Από το ερωτηματολόγιο στο portal σας",
+      stages: [["Ερωτηματολόγιο", "Έτοιμο. Διαβάζουμε τις απαντήσεις σας."], ["Συμβόλαιο", "Συμφωνούμε το αντικείμενο, τις ημερομηνίες και την τιμή και υπογράφουμε."], ["Το portal σας", "Ανοίγει μόλις ξεκινήσει η δουλειά: αρχεία, αναφορές και εκκρεμότητες σε ένα μέρος."]],
     },
     ru: {
       loading: "Загружаем бриф…",
-      noKey: ["Бриф открывается только по личной *ссылке*", "Откройте полную ссылку, которую мы вам прислали. Если она не работает, напишите на hello@mothe.studio."],
-      failed: ["Бриф не *загрузился*", "Проверьте соединение и попробуйте ещё раз. Если не поможет, напишите на hello@mothe.studio."],
+      noKey: ["Бриф открывается только по личной ссылке", "Откройте полную ссылку, которую мы вам прислали. Если она не работает, напишите на hello@mothe.studio."],
+      failed: ["Бриф не загрузился", "Проверьте соединение и попробуйте ещё раз. Если не поможет, напишите на hello@mothe.studio."],
       retry: "Попробовать ещё раз",
       steps: "Разделы",
       chapterOf: (now, all) => `Раздел ${now} из ${all}`,
@@ -143,7 +151,11 @@
       copied: "Скопировано",
       check: "Не хватает нескольких ответов. Мы их отметили.",
       sendFailed: "Бриф не отправился. Ваши ответы на месте, попробуйте ещё раз.",
-      thanks: "Сигнал *принят*",
+      thanks: "Спасибо, ваш бриф у нас",
+      needed: "Обязательно",
+      write: "Написать в студию",
+      path: "От брифа к вашему порталу",
+      stages: [["Бриф", "Готово. Мы читаем ваши ответы."], ["Договор", "Согласуем объём, сроки и стоимость и подпишем."], ["Ваш портал", "Откроется, когда начнём работу: файлы, отчёты и задачи в одном месте."]],
     },
   };
 
@@ -157,7 +169,6 @@
   let uploads = 0;
   let sending = false;
   let trap = null;
-  let fresh = true;
   let savedAt = "";
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -169,7 +180,20 @@
   const tr = (texts) => texts[ORDER.indexOf(lang)] || texts[0];
   // Each client's script file can choose its own languages.
   const languages = () => config?.brief.langs || ["en", "el"];
-  const plain = (text) => text.replace(/\*/g, "");
+
+  const TICK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.500l3.200 3.200L13 4.800"/></svg>';
+  // The glass object of a chapter follows from what the chapter asks.
+  function iconOf(page, index) {
+    const has = (...ids) => page.items.some((item) => ids.includes(item.id));
+    if (!index) return "brief";
+    if (page.items.some((item) => item.t === "guide" || item.t === "copy")) return "lock";
+    if (has("deadline")) return "calendar";
+    if (has("likes", "dislikes")) return "style";
+    if (has("goal")) return "goals";
+    if (has("concerns", "routines")) return "finder";
+    return "website";
+  }
+  const picture = (name) => el("img", { className: "art", src: `icons/${name}.webp`, alt: "", decoding: "async" });
 
   // ── Small helpers ──
 
@@ -320,13 +344,18 @@
     }
   }
 
-  // The mono index above a question is drawn by a CSS counter, so hidden questions don't take a number.
+  // The question and, on the right, "Required" until there is an answer and a tick after it.
   function title(question) {
-    return [
-      el("span", { className: "q-label", "aria-hidden": "true" }, question.req ? el("span", { className: "req" }, "*") : null),
-      tr(question.q),
-      question.req ? null : el("span", { className: "sr" }, ` (${ui().optional})`),
-    ];
+    const ok = el("span", { className: "ok" });
+    ok.innerHTML = TICK;
+    return el("span", { className: "q-head" },
+      el("span", {}, tr(question.q), question.req ? null : el("span", { className: "sr" }, ` (${ui().optional})`)),
+      el("span", { className: "mark", "aria-hidden": "true" }, question.req ? el("span", { className: "need" }, ui().needed) : null, ok));
+  }
+
+  function isAnswered(question) {
+    const value = state.answers[question.id];
+    return Boolean(Array.isArray(value) ? value.length : String(value || "").trim()) && !problem(question);
   }
 
   function hint(question) {
@@ -722,26 +751,21 @@
   }
 
   // A chapter's light is on once it has been opened and nothing in it is missing.
-  // On a phone the row of lights stays at the top while the page scrolls. The header above it scrolls away,
-  // so the sticky offset is the height of everything in the header that sits above the row.
-  function stick() {
-    const nav = app.querySelector(".steps");
-    const row = nav?.querySelector("ol");
-    if (row) nav.style.setProperty("--stuck", `${8 - (row.getBoundingClientRect().top - nav.getBoundingClientRect().top)}px`);
-  }
-  // The header's height changes when a font arrives or the screen turns, and the form is drawn again on every chapter.
-  const watch = new ResizeObserver(stick);
-
   function lights() {
+    const items = questionsOf(config.brief.pages[state.page]);
+    for (const question of items.filter((item) => !item.inside)) {
+      const link = items.find((item) => item.inside === question.id);
+      app.querySelector(`[data-q="${question.id}"]`)?.toggleAttribute("data-done", isAnswered(question) || Boolean(link && isAnswered(link)));
+    }
     app.querySelectorAll(".steps li").forEach((item, index) => {
       const left = missing(config.brief.pages[index]);
       const on = state.seen.includes(index) && !left;
       const light = item.querySelector(".light");
-      if (on && !light.hasAttribute("data-on") && light.dataset.drawn) light.classList.add("flick");
       light.toggleAttribute("data-on", on);
-      light.dataset.drawn = "1";
-      item.querySelector(".left").textContent = state.tried && left ? ui().left(left) : "";
-      item.querySelector(".sr").textContent = on ? `, ${ui().complete}` : state.tried && left ? `, ${ui().left(left)}` : "";
+      const count = item.querySelector(".left");
+      count.textContent = left || "";
+      count.toggleAttribute("data-need", state.tried && left > 0);
+      item.querySelector(".sr").textContent = on ? `, ${ui().complete}` : left ? `, ${ui().left(left)}` : "";
     });
   }
 
@@ -829,34 +853,21 @@
 
   // ── Drawing ──
 
-  // A headline ends with a full stop and has one selected word: *word* in our own
-  // lines, or the word the brief names for a chapter title.
-  function headline(text, mark) {
-    let [before, word, after] = [text, "", ""];
-    const starred = /^(.*)\*(.+)\*(.*)$/.exec(text);
-    if (starred) [, before, word, after] = starred;
-    else if (mark && text.includes(mark)) [before, word, after] = [text.slice(0, text.indexOf(mark)), mark, text.slice(text.indexOf(mark) + mark.length)];
-    if (!/[.?!…]$/.test(before + word + after)) after += ".";
-    return el("h1", { tabindex: "-1" }, before,
-      word ? el("span", { className: "hl" }, [...word].map((letter) => el("span", {}, letter))) : null,
-      word && /^[.?!…]/.test(after) ? el("span", { className: "stop" }, after) : after);
-  }
-
-  // The selection runs over the word letter by letter, like a real one.
-  function select(mark, animate) {
-    if (!mark) return;
-    const letters = [...mark.children];
-    if (!animate || calm) return mark.classList.add("done");
-    letters.forEach((letter, index) => setTimeout(() => {
-      if (!mark.isConnected) return;
-      letter.classList.add("on");
-      mark.style.setProperty("--sel", `${letter.getBoundingClientRect().right - mark.getBoundingClientRect().left}px`);
-      if (index === letters.length - 1) setTimeout(() => mark.classList.add("done"), 70);
-    }, 320 + index * 70));
-  }
+  const headline = (text) => el("h1", { tabindex: "-1" }, text);
 
   function notice(heading, text, ...more) {
-    return el("div", { className: "notice" }, headline(heading), text ? rich(text) : null, more);
+    return el("div", { className: "notice" }, picture(view.name === "noKey" ? "lock" : "website"), headline(heading), text ? rich(text) : null, more);
+  }
+
+  // After sending: what happens next, and the way from the brief to the client's own portal.
+  function drawSent() {
+    const icons = ["check", "contract", "folder"];
+    return el("div", { className: "sent" },
+      el("div", { className: "hello" }, el("p", { className: "pill" }, config.brief.name), headline(ui().thanks), rich(tr(config.brief.thanks))),
+      el("figure", { className: "frame" }, el("img", { src: photo, alt: ui().photo, width: 1200, height: 1490, decoding: "async" })),
+      el("section", { className: "path" }, el("h2", {}, ui().path), el("ol", {}, ui().stages.map(([name, text], index) => el("li", {},
+        el("span", { className: "ic" }, picture(icons[index])),
+        el("span", {}, el("b", {}, name), el("small", {}, text)))))));
   }
 
   function drawForm() {
@@ -867,20 +878,24 @@
     // Robots fill in every field they find. People never see this one.
     trap = el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off" });
 
-    const two = (number) => String(number).padStart(2, "0");
+    const light = () => {
+      const node = el("span", { className: "light", "aria-hidden": "true" });
+      node.innerHTML = TICK;
+      return node;
+    };
     const steps = el("nav", { className: "steps", "aria-label": ui().steps },
-      el("p", { className: "client" }, config.brief.name),
-      el("p", { className: "what" }, tr(config.brief.title)),
+      el("div", { className: "who" }, el("p", { className: "client" }, config.brief.name), el("p", { className: "what" }, tr(config.brief.title))),
+      el("p", { className: "now", "aria-hidden": "true" }, el("b", {}, config.brief.name), el("span", {}, tr(config.brief.title))),
       el("ol", {}, pages.map((item, index) => el("li", {}, el("button", {
         type: "button",
         "aria-current": index === state.page ? "step" : undefined,
         onclick: () => { if (index !== state.page) goTo(index); },
       },
-        el("span", { className: "n", "aria-hidden": "true" }, two(index + 1)),
-        el("span", { className: "t" }, plain(tr(item.title))),
+        el("span", { className: "t" }, tr(item.title)),
         el("span", { className: "left", "aria-hidden": "true" }),
-        el("span", { className: "light", "aria-hidden": "true" }),
-        el("span", { className: "sr" }))))));
+        light(),
+        el("span", { className: "sr" }))))),
+      el("a", { className: "mail", href: "mailto:hello@mothe.studio" }, el("b", {}, ui().write), el("small", {}, "hello@mothe.studio")));
 
     const form = el("form", {
       noValidate: true,
@@ -892,9 +907,11 @@
         else goTo(state.page + 1);
       },
     },
-      el("p", { className: "kicker mono" }, ui().chapterOf(state.page + 1, pages.length)),
-      headline(tr(page.title), page.mark && tr(page.mark)),
-      state.page === 0 ? rich(tr(config.brief.intro), "rich lead") : null,
+      el("div", { className: state.page ? "hero" : "hero first" },
+        el("div", {}, el("p", { className: "pill" }, ui().chapterOf(state.page + 1, pages.length)),
+          headline(tr(page.title)),
+          state.page ? null : rich(tr(config.brief.intro), "rich lead")),
+        picture(iconOf(page, state.page))),
       drawItems(page.items),
       el("div", { className: "more-info", "aria-hidden": "true" }, el("label", {}, "Website", trap)),
       el("div", { className: "nav" },
@@ -903,16 +920,15 @@
       el("p", { className: "status", id: "form-status", role: "status" }),
       el("p", { className: "saved" }, !canSave ? ui().notSaved : savedAt ? ui().draftAt(savedAt) : ui().saved));
 
-    return el("div", { className: "layout" }, steps, form);
+    return el("div", { className: "layout" }, steps, el("div", { className: "panel" }, form));
   }
 
   function drawLanguages() {
     const box = document.querySelector(".langs");
     if (Array.from(box.querySelectorAll("button"), (button) => button.dataset.lang).join() !== languages().join()) {
       box.replaceChildren(...languages().flatMap((code, index) => [
-        index ? el("span", { "aria-hidden": "true" }, "/") : null,
-        el("button", { type: "button", "data-lang": code, lang: code, "aria-label": NAMES[code][1] }, el("span", {}, NAMES[code][0])),
-      ]).filter(Boolean));
+        el("button", { type: "button", "data-lang": code, lang: code, "aria-label": NAMES[code][1] }, NAMES[code][0]),
+      ]));
     }
     box.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.lang === lang)));
   }
@@ -929,24 +945,15 @@
     if (view.name === "loading") content = el("p", { className: "loading", role: "status" }, ui().loading);
     else if (view.name === "noKey") content = notice(...UI.en.noKey);
     else if (view.name === "failed") content = notice(...ui().failed, el("button", { type: "button", className: "btn main", onclick: start }, ui().retry));
-    else if (view.name === "thanks") content = el("div", { className: "sent" }, notice(ui().thanks, tr(config.brief.thanks)),
-      el("figure", { className: "frame" }, el("img", { src: photo, alt: ui().photo, width: 1200, height: 1490, decoding: "async" })));
+    else if (view.name === "thanks") content = drawSent();
     else content = drawForm();
+    document.body.classList.toggle("form", view.name === "form");
     app.classList.toggle("moved", moved);
     app.replaceChildren(content);
     if (view.name === "form") {
       app.querySelectorAll("textarea.field").forEach(grow);
       lights();
-      // On a tablet the chapters are one row that scrolls sideways: keep the open one in view.
-      const row = app.querySelector(".steps ol");
-      const open = row.querySelector("[aria-current]").parentElement;
-      row.scrollLeft = open.offsetLeft - row.offsetLeft - (row.clientWidth - open.offsetWidth) / 2;
-      stick();
-      watch.disconnect();
-      watch.observe(app.querySelector(".steps"));
     }
-    select(app.querySelector(".hl"), moved || fresh);
-    if (view.name !== "loading") fresh = false;
     if (moved) {
       window.scrollTo(0, 0);
       app.querySelector("h1")?.focus({ preventScroll: true });
