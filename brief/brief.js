@@ -182,6 +182,7 @@
   const languages = () => config?.brief.langs || ["en", "el"];
 
   const TICK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.500l3.200 3.200L13 4.800"/></svg>';
+  const OUT = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg>';
   // The glass object of a chapter follows from what the chapter asks.
   function iconOf(page, index) {
     const has = (...ids) => page.items.some((item) => ids.includes(item.id));
@@ -883,6 +884,8 @@
       node.innerHTML = TICK;
       return node;
     };
+    const arrow = el("i");
+    arrow.innerHTML = OUT;
     const steps = el("nav", { className: "steps", "aria-label": ui().steps },
       el("div", { className: "who" }, el("p", { className: "client" }, config.brief.name), el("p", { className: "what" }, tr(config.brief.title))),
       el("p", { className: "now", "aria-hidden": "true" }, el("b", {}, config.brief.name), el("span", {}, tr(config.brief.title))),
@@ -895,7 +898,7 @@
         el("span", { className: "left", "aria-hidden": "true" }),
         light(),
         el("span", { className: "sr" }))))),
-      el("a", { className: "mail", href: "mailto:hello@mothe.studio" }, el("b", {}, ui().write), el("small", {}, "hello@mothe.studio")));
+      el("a", { className: "mail", href: "mailto:hello@mothe.studio" }, el("span", {}, el("b", {}, ui().write), el("small", {}, "hello@mothe.studio")), arrow));
 
     const form = el("form", {
       noValidate: true,
