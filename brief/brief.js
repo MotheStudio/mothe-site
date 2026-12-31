@@ -193,6 +193,7 @@
     if (page.items.some((item) => item.t === "guide" || item.t === "copy")) return "lock";
     if (has("deadline")) return "calendar";
     if (has("treatments")) return "roller";
+    if (has("couple")) return "toast";
     if (has("likes", "dislikes")) return "style";
     if (has("goal")) return "goals";
     if (has("concerns", "routines")) return "finder";

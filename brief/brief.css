@@ -187,6 +187,7 @@ h1:focus { outline: 0; }
 .hero .art { justify-self: center; width: 112px; height: 112px; object-fit: contain; filter: drop-shadow(0 14px 14px rgb(0 0 0 / .35)); animation: float 7s ease-in-out infinite; }
 @keyframes float { 0%, 100% { transform: translateY(3px) rotate(-1.2deg); } 50% { transform: translateY(-4px) rotate(1.2deg); } }
 
+.hero .art[src*="toast"] { width: 132px; }
 .hero.first { grid-template-columns: minmax(0, 1fr) 210px; padding: 32px 28px 32px 34px; }
 .hero.first h1 { font-size: 38px; }
 .hero.first .art { width: auto; height: 236px; margin-block: -6px; }
@@ -205,6 +206,7 @@ h1:focus { outline: 0; }
 @media (max-width: 767.98px) {
   .hero, .hero.first { display: block; padding: 18px 20px 22px; background: radial-gradient(260px 160px at 100% 46%, rgb(196 150 166 / .2), transparent 74%), linear-gradient(215deg, rgb(122 126 172 / .5) 0%, rgb(98 100 140 / .2) 42%, rgb(255 255 255 / .05) 74%); }
   .hero .art { position: absolute; right: 14px; top: 12px; width: 84px; height: 84px; }
+  .hero .art[src*="toast"] { width: 96px; right: 12px; }
   .hero h1 { margin-top: 24px; padding-right: 92px; font-size: 26px; }
   .hero.first h1 { margin-top: 90px; padding-right: 0; font-size: 28px; }
   .hero.first .art { right: 10px; top: -22px; width: auto; height: 150px; }
