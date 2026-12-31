@@ -56,7 +56,7 @@
       needed: "Required",
       write: "Write to the studio",
       path: "From the brief to your portal",
-      stages: [["Brief", "Done. We’re reading your answers."], ["Contract", "We agree on the scope, the dates and the price, and sign."], ["Your portal", "It opens when work begins: files, reports and tasks in one place."]],
+      stages: [["Brief", "Done. We’re reading your answers."], ["Contract and deposit", "We agree on the scope, the dates and the price, and sign."], ["Materials and access", "You send us whatever is still missing for the start."], ["Your portal", "It opens when work begins: files, reports and tasks in one place."]],
     },
     el: {
       loading: "Φορτώνουμε το ερωτηματολόγιό σας…",
@@ -106,7 +106,7 @@
       needed: "Υποχρεωτικό",
       write: "Γράψτε στο στούντιο",
       path: "Από το ερωτηματολόγιο στο portal σας",
-      stages: [["Ερωτηματολόγιο", "Έτοιμο. Διαβάζουμε τις απαντήσεις σας."], ["Συμβόλαιο", "Συμφωνούμε το αντικείμενο, τις ημερομηνίες και την τιμή και υπογράφουμε."], ["Το portal σας", "Ανοίγει μόλις ξεκινήσει η δουλειά: αρχεία, αναφορές και εκκρεμότητες σε ένα μέρος."]],
+      stages: [["Ερωτηματολόγιο", "Έτοιμο. Διαβάζουμε τις απαντήσεις σας."], ["Συμβόλαιο και προκαταβολή", "Συμφωνούμε το αντικείμενο, τις ημερομηνίες και την τιμή και υπογράφουμε."], ["Υλικό και προσβάσεις", "Μας στέλνετε ό,τι λείπει ακόμη για να ξεκινήσουμε."], ["Το portal σας", "Ανοίγει μόλις ξεκινήσει η δουλειά: αρχεία, αναφορές και εκκρεμότητες σε ένα μέρος."]],
     },
     ru: {
       loading: "Загружаем бриф…",
@@ -155,7 +155,7 @@
       needed: "Обязательно",
       write: "Написать в студию",
       path: "От брифа к вашему порталу",
-      stages: [["Бриф", "Готово. Мы читаем ваши ответы."], ["Договор", "Согласуем объём, сроки и стоимость и подпишем."], ["Ваш портал", "Откроется, когда начнём работу: файлы, отчёты и задачи в одном месте."]],
+      stages: [["Бриф", "Готово. Мы читаем ваши ответы."], ["Договор и предоплата", "Согласуем объём, сроки и стоимость и подпишем."], ["Материалы и доступы", "Вы присылаете то, чего ещё не хватает для старта."], ["Ваш портал", "Откроется, когда начнём работу: файлы, отчёты и задачи в одном месте."]],
     },
   };
 
@@ -198,7 +198,7 @@
     if (has("concerns", "routines")) return "finder";
     return "website";
   }
-  const picture = (name) => el("img", { className: "art", src: `icons/${name}.webp?v=3`, alt: "", decoding: "async" });
+  const picture = (name) => el("img", { className: "art", src: `icons/${name}.webp?v=4`, alt: "", decoding: "async" });
 
   // ── Small helpers ──
 
@@ -865,7 +865,7 @@
 
   // After sending: what happens next, and the way from the brief to the client's own portal.
   function drawSent() {
-    const icons = ["check", "contract", "folder"];
+    const icons = ["brief", "contract", "lock", "style"]; // all four face left, like the chapter icons
     return el("div", { className: "sent" },
       el("div", { className: "hello" }, el("p", { className: "pill" }, config.brief.name), headline(ui().thanks), rich(tr(config.brief.thanks))),
       el("figure", { className: "frame" }, el("img", { src: photo, alt: ui().photo, width: 1200, height: 1490, decoding: "async" })),
