@@ -143,9 +143,8 @@ html.no-key .langs { display: none; }
   .steps button:hover { background: rgb(244 241 234 / .05); color: var(--paper); }
   .steps button[aria-current] { background: var(--surf); color: var(--paper); }
   .steps button .t { display: block; }
-  .steps button .left { display: grid; place-items: center; grid-area: 1 / 2; height: 20px; border-radius: 99px; background: rgb(244 241 234 / .10); color: var(--mist); font-size: 12px; font-weight: 500; line-height: 1; }
+  .steps button .left { display: grid; place-items: center; grid-area: 1 / 2; height: 20px; border-radius: 99px; background: var(--phosphor); color: var(--night); font-size: 12px; font-weight: 600; line-height: 1; }
   .steps button .left:empty { display: none; }
-  .steps button .left[data-need] { background: var(--phosphor); color: var(--night); font-weight: 600; }
   .steps button .light, .steps button[aria-current] .light { position: static; grid-area: 1 / 2; display: none; height: 20px; background: none; color: var(--phosphor); }
   .steps button .light[data-on], .steps button[aria-current] .light[data-on] { display: grid; place-items: center; background: none; }
   .steps .light svg { display: block; }

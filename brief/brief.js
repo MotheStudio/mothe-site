@@ -768,7 +768,6 @@
       light.toggleAttribute("data-on", on);
       const count = item.querySelector(".left");
       count.textContent = left || "";
-      count.toggleAttribute("data-need", state.tried && left > 0);
       item.querySelector(".sr").textContent = on ? `, ${ui().complete}` : left ? `, ${ui().left(left)}` : "";
     });
   }
