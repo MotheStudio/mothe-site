@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Client portal | mothe</title>
 <link rel="icon" type="image/png" sizes="48x48" href="../favicon.png">
-<link rel="preload" href="portal.bin?v=mydgx9ha" as="fetch" crossorigin>
+<link rel="preload" href="portal.bin?v=mydhbjf6" as="fetch" crossorigin>
 <style>
 html{background:#141412;color:#f4f1ea;font:16px/1.5 "Familjen Grotesk",Commissioner,system-ui,sans-serif;color-scheme:dark}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center}
@@ -64,7 +64,7 @@ button{background:#cdf7a6;color:#141412;font-weight:500;cursor:pointer}
     for(;;){ const {done, value} = await rd.read(); if(done) break; parts.push(value); got += value.length; goal = Math.max(goal, Math.min(.95, got/all*.95)); }
     return new Blob(parts).arrayBuffer();
   }
-  const file = fetch("portal.bin?v=mydgx9ha").then(download); file.catch(()=>{});
+  const file = fetch("portal.bin?v=mydhbjf6").then(download); file.catch(()=>{});
   async function unlock(buf, code){
     const d = new Uint8Array(buf), S = crypto.subtle;
     const base = await S.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
@@ -76,13 +76,13 @@ button{background:#cdf7a6;color:#141412;font-weight:500;cursor:pointer}
     const html = await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     put(store, code); await full();
     window.portalFile = async n => { const r = await fetch(n + ".bin", {cache:"no-cache"}); if(!r.ok) throw 0; return unlock(await r.arrayBuffer(), code); };
-    if(/^#k=/.test(location.hash)) history.replaceState(null, "", location.pathname + "#home");
+    window.portalKey = code; history.replaceState(null, "", location.pathname + (location.hash.replace(/[#&]k=.*$/,"") || "#home") + "&k=" + code);
     document.open(); document.write(html); document.close();
     return true;
   }
   function ask(msg){ $("h").textContent=t[0]; $("s").textContent=t[1]; $("c").placeholder=t[2]; $("c").setAttribute("aria-label",t[2]); $("b").textContent=t[3]; $("err").textContent=msg||""; $("load").hidden=true; $("ask").hidden=false; }
-  $("f").onsubmit = async e => { e.preventDefault(); const v=$("c").value.trim().replace(/^.*#k=/,"").toLowerCase(); if(!v){ $("c").focus(); return; } $("ask").hidden=true; $("load").hidden=false; try { if(!await open(v)){ ask(t[4]); $("c").select(); } } catch(x) { ask(t[5]); } };
-  const code = (location.hash.match(/^#k=(.+)/)||[])[1] || get(store);
+  $("f").onsubmit = async e => { e.preventDefault(); const v=$("c").value.trim().replace(/^.*[#&]k=/,"").toLowerCase(); if(!v){ $("c").focus(); return; } $("ask").hidden=true; $("load").hidden=false; try { if(!await open(v)){ ask(t[4]); $("c").select(); } } catch(x) { ask(t[5]); } };
+  const code = (location.hash.match(/[#&]k=(\w+)/)||[])[1] || get(store);
   if(!code) return ask();
   try { if(!await open(code)){ put(store,null); ask(t[4]); } } catch(e) { ask(t[5]); }
 })();
