@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Client portal | mothe</title>
 <link rel="icon" type="image/png" sizes="48x48" href="../favicon.png">
-<link rel="preload" href="portal.bin?v=mybxc8v4" as="fetch" crossorigin>
+<link rel="preload" href="portal.bin?v=mydgx9ha" as="fetch" crossorigin>
 <style>
 html{background:#141412;color:#f4f1ea;font:16px/1.5 "Familjen Grotesk",Commissioner,system-ui,sans-serif;color-scheme:dark}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center}
@@ -64,7 +64,7 @@ button{background:#cdf7a6;color:#141412;font-weight:500;cursor:pointer}
     for(;;){ const {done, value} = await rd.read(); if(done) break; parts.push(value); got += value.length; goal = Math.max(goal, Math.min(.95, got/all*.95)); }
     return new Blob(parts).arrayBuffer();
   }
-  const file = fetch("portal.bin?v=mybxc8v4").then(download); file.catch(()=>{});
+  const file = fetch("portal.bin?v=mydgx9ha").then(download); file.catch(()=>{});
   async function unlock(buf, code){
     const d = new Uint8Array(buf), S = crypto.subtle;
     const base = await S.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
