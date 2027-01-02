@@ -369,6 +369,30 @@
 
   const questionsOf = (page) => page.items.filter((item) => item.id);
 
+  // A long chapter is shown a few questions at a time, so no screen runs on for six phone heights.
+  // The chapter itself stays whole: its light, its count and its check cover every part.
+  // A part never starts with a question that depends on the one before it, and a note or a guide stays with the question it leads to.
+  function partsOf(page) {
+    if (page.parts) return page.parts;
+    const own = (item) => item.id && !item.inside;
+    const asked = page.items.filter(own).length;
+    const count = asked > 9 ? Math.ceil(asked / 7) : 1;
+    const parts = [];
+    let from = 0, done = 0;
+    for (let index = 1; index < page.items.length && parts.length < count - 1; index += 1) {
+      const before = page.items[index - 1], item = page.items[index];
+      if (own(before)) done += 1;
+      if (done >= (asked / count) * (parts.length + 1) && before.id && !item.inside && !item.showIf) {
+        parts.push(page.items.slice(from, index));
+        from = index;
+      }
+    }
+    parts.push(page.items.slice(from));
+    return page.parts = parts;
+  }
+  const partNow = () => Math.min(Math.max(state.part | 0, 0), partsOf(config.brief.pages[state.page]).length - 1);
+  const partWith = (page, question) => Math.max(0, partsOf(page).findIndex((part) => part.some((item) => item.id === (question.inside || question.id))));
+
   function isVisible(question) {
     if (!question.showIf) return true;
     return question.showIf.is.includes(state.answers[question.showIf.q]);
@@ -414,7 +438,8 @@
     if (box?.querySelector(".err") && !problem(question)) setError(box, "");
     lights();
     for (const item of questionsOf(config.brief.pages[state.page])) {
-      if (item.showIf?.q === question.id) app.querySelector(`[data-q="${item.id}"]`).hidden = !isVisible(item);
+      const dependent = item.showIf?.q === question.id && app.querySelector(`[data-q="${item.id}"]`);
+      if (dependent) dependent.hidden = !isVisible(item);
     }
   }
 
@@ -815,9 +840,10 @@
 
   // ── Moving between pages ──
 
-  function goTo(page) {
+  function goTo(page, part = 0) {
     if (uploads) return status(ui().wait);
     state.page = page;
+    state.part = part;
     if (!state.seen.includes(page)) state.seen.push(page);
     save();
     render(true);
@@ -861,15 +887,20 @@
   // Marks every unanswered required question on the open page. Nothing is checked
   // until the visitor tries to send, so every chapter can be read first.
   function checkPage(quiet = false) {
-    let first = null;
+    let first = null, away = null;
     for (const question of questionsOf(config.brief.pages[state.page])) {
       const box = app.querySelector(`[data-q="${question.id}"]`);
       const message = isVisible(question) ? problem(question) : "";
-      setError(box, message);
-      if (message && !first) first = box;
+      if (box) setError(box, message);
+      if (message && !first && !away) { if (box) first = box; else away = question; }
     }
-    if (!first) return true;
+    if (!first && !away) return true;
     if (quiet) return false;
+    // The first unanswered question is in another part of this chapter: open that part and mark it there.
+    if (away) {
+      goTo(state.page, partWith(config.brief.pages[state.page], away));
+      return checkPage();
+    }
     status(ui().check);
     first.scrollIntoView({ block: "start" });
     (first.querySelector(".options .field[aria-invalid]:not([hidden])") && problemIsOther(first) ? first.querySelector(".options .field") : first.querySelector("input, textarea, button")).focus({ preventScroll: true });
@@ -971,7 +1002,8 @@
   function drawForm() {
     const { pages } = config.brief;
     const page = pages[state.page];
-    const last = state.page === pages.length - 1;
+    const parts = partsOf(page), part = partNow();
+    const last = state.page === pages.length - 1 && part === parts.length - 1;
     if (last) new Image().src = photo;
     // Robots fill in every field they find. People never see this one.
     trap = el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off" });
@@ -1005,18 +1037,19 @@
         if (sending) return;
         if (uploads) status(ui().wait);
         else if (last) submit();
+        else if (part < parts.length - 1) goTo(state.page, part + 1);
         else goTo(state.page + 1);
       },
     },
       el("div", { className: state.page ? "hero" : "hero first" },
-        el("div", {}, el("p", { className: "pill" }, ui().chapterOf(state.page + 1, pages.length)),
+        el("div", {}, el("p", { className: "pill" }, ui().chapterOf(state.page + 1, pages.length) + (parts.length > 1 ? ` · ${part + 1}/${parts.length}` : "")),
           headline(tr(page.title)),
           state.page ? null : rich(tr(config.brief.intro), "rich lead")),
         picture(iconOf(page, state.page))),
-      drawItems(page.items),
+      drawItems(parts[part]),
       el("div", { className: "more-info", "aria-hidden": "true" }, el("label", {}, "Website", trap)),
       el("div", { className: "nav" },
-        state.page ? el("button", { type: "button", className: "btn", onclick: () => goTo(state.page - 1) }, ui().back) : null,
+        state.page || part ? el("button", { type: "button", className: "btn", onclick: () => (part ? goTo(state.page, part - 1) : goTo(state.page - 1, partsOf(pages[state.page - 1]).length - 1)) }, ui().back) : null,
         el("button", { type: "submit", className: "btn main" }, last ? ui().send : ui().next)),
       el("p", { className: "status", id: "form-status", role: "status" }),
       el("p", { className: "saved" }, !canSave ? ui().notSaved : savedAt ? ui().draftAt(savedAt) : ui().saved));
