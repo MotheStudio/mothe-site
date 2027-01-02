@@ -473,3 +473,6 @@ html.leaving body { animation: page-out .28s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, html.leaving body { transition: none !important; animation: none !important; }
 }
+
+/* touch screens that keep the desktop layout: finger-sized targets */
+@media (pointer: coarse) { .langs button { height: 44px; } .logo { padding: 8px 0; margin: -8px 0; } }
