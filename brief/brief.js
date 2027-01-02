@@ -219,7 +219,7 @@
     const has = (...ids) => page.items.some((item) => ids.includes(item.id));
     if (!index) { // the first chapter opens with an object from the client's own trade
       const asks = (id) => config.brief.pages.some((one) => one.items.some((item) => item.id === id));
-      return asks("treatments") ? "cream" : asks("couple") ? "crowns" : "brief";
+      return asks("treatments") ? "cream" : asks("couple") ? "rings" : "brief";
     }
     if (page.items.some((item) => item.t === "guide" || item.t === "copy")) return "lock";
     if (has("copy_email", "anything")) return "envelope"; // the closing chapter: last details before sending
