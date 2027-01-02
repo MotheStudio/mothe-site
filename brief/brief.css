@@ -227,15 +227,13 @@ h1:focus { outline: 0; }
   .hero .art[src*="toast"] { width: 128px; right: 10px; }
   .hero { min-height: 152px; }
   .hero h1 { margin-top: 22px; padding-right: 122px; font-size: 28px; }
-  /* The first card: the object is large, tilted and soft, in the lower right corner, and the words run over it. */
-  .hero.first { min-height: 0; padding-bottom: 72px; }
-  .hero.first h1 { margin-top: 22px; padding-right: 0; font-size: 28px; }
+  /* The first card follows the portal: the whole object stands sharp in its zone at the top right, and the words start under it. */
+  .hero.first { min-height: 0; }
+  .hero.first h1 { margin-top: 78px; padding-right: 0; font-size: 28px; }
   .hero.first > :not(.art) { position: relative; z-index: 1; }
-  .hero.first .art { z-index: 0; top: auto; max-width: none; height: auto; margin: 0; transform: rotate(-20deg); opacity: .4; filter: blur(1px); }
-  .hero.first p { color: var(--paper); }
-  .hero.first .art { right: -50px; bottom: -60px; width: 340px; }
-  .hero.first .art[src*="cream"] { right: -112px; bottom: -78px; width: 400px; margin: 0; opacity: .34; }
-  .hero.first .art[src*="crowns"] { right: -70px; bottom: -110px; width: 360px; height: auto; margin: 0; opacity: .31; }
+  .hero.first .art { z-index: 0; top: 22px; right: 20px; width: 116px; height: auto; max-width: none; margin: 0; }
+  .hero.first .art[src*="cream"] { width: 128px; height: auto; margin: 0; }
+  .hero.first .art[src*="crowns"] { width: 103px; height: auto; margin: 0; }
 }
 
 /* Questions: one card each */
@@ -286,6 +284,10 @@ textarea.field.tall { min-height: 96px; }
   background: var(--mist);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Crect x='2' y='3.500' width='14' height='12.500' rx='3'/%3E%3Cpath d='M2 7.500h14M6 1.500v3.500M12 1.500v3.500'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Crect x='2' y='3.500' width='14' height='12.500' rx='3'/%3E%3Cpath d='M2 7.500h14M6 1.500v3.500M12 1.500v3.500'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (max-width: 359px) {
+  .hero.first .art[src*="cream"] { width: 104px; top: 26px; }
+  .hero.first .art[src*="crowns"] { width: 92px; }
 }
 
 .cal { position: absolute; z-index: 3; top: calc(100% + 8px); left: 0; width: 100%; padding: 16px; border-radius: 18px; background: var(--raised); box-shadow: 0 18px 40px rgb(0 0 0 / .55); scroll-margin: 24px; animation: rise .3s var(--ease) both; }
