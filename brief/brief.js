@@ -231,7 +231,7 @@
     if (has("concerns", "routines")) return "finder";
     return "website";
   }
-  const picture = (name) => el("img", { className: "art", src: `icons/${name}.webp?v=9`, alt: "", decoding: "async" });
+  const picture = (name) => el("img", { className: "art", src: `icons/${name}.webp?v=10`, alt: "", decoding: "async" });
 
   // ── Small helpers ──
 
