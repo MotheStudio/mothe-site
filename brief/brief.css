@@ -223,10 +223,10 @@ h1:focus { outline: 0; }
 @media (max-width: 767.98px) {
   .hero, .hero.first { display: block; padding: 18px 20px 22px; background: radial-gradient(260px 160px at 100% 46%, rgb(196 150 166 / .2), transparent 74%), linear-gradient(215deg, rgb(122 126 172 / .5) 0%, rgb(98 100 140 / .2) 42%, rgb(255 255 255 / .05) 74%); }
   /* On a phone the object stands whole at the right of the card, and it does not float. */
-  .hero .art { position: absolute; right: 14px; top: 50%; width: 116px; height: 116px; margin-top: -58px; animation: none; filter: drop-shadow(0 12px 14px rgb(0 0 0 / .4)); }
-  .hero .art[src*="toast"] { width: 128px; right: 10px; }
+  .hero .art { position: absolute; right: 20px; top: 50%; width: 104px; height: 104px; margin-top: -52px; animation: none; filter: drop-shadow(0 12px 14px rgb(0 0 0 / .4)); }
+  .hero .art[src*="toast"] { width: 108px; right: 20px; }
   .hero { min-height: 152px; }
-  .hero h1 { margin-top: 22px; padding-right: 122px; font-size: 28px; }
+  .hero h1 { margin-top: 22px; padding-right: 124px; font-size: 28px; }
   /* The first card follows the portal: the whole object stands sharp in its zone at the top right, and the words start under it. */
   .hero.first { min-height: 0; }
   .hero.first h1 { margin-top: 78px; padding-right: 0; font-size: 28px; }
