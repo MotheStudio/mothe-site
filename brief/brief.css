@@ -203,7 +203,7 @@ h1:focus { outline: 0; }
 .hero .art { justify-self: center; width: 112px; height: 112px; object-fit: contain; filter: drop-shadow(0 14px 14px rgb(0 0 0 / .35)); animation: float 7s ease-in-out infinite; }
 @keyframes float { 0%, 100% { transform: translateY(3px) rotate(-1.2deg); } 50% { transform: translateY(-4px) rotate(1.2deg); } }
 
-.hero .art[src*="toast"] { width: 132px; }
+.hero .art[src*="toast"] { width: 124px; height: 124px; margin-block: -6px; }
 .hero.first { grid-template-columns: minmax(0, 1fr) 210px; gap: 40px; padding: 32px 28px 32px 34px; }
 .hero.first p { max-width: 58ch; }
 .hero.first h1 { font-size: 38px; }
@@ -224,7 +224,7 @@ h1:focus { outline: 0; }
   .hero, .hero.first { display: block; padding: 18px 20px 22px; background: radial-gradient(260px 160px at 100% 46%, rgb(196 150 166 / .2), transparent 74%), linear-gradient(215deg, rgb(122 126 172 / .5) 0%, rgb(98 100 140 / .2) 42%, rgb(255 255 255 / .05) 74%); }
   /* On a phone the object stands whole at the right of the card, and it does not float. */
   .hero .art { position: absolute; right: 20px; top: 50%; width: 104px; height: 104px; margin-top: -52px; animation: none; filter: drop-shadow(0 12px 14px rgb(0 0 0 / .4)); }
-  .hero .art[src*="toast"] { width: 108px; right: 20px; }
+  .hero .art[src*="toast"] { width: 112px; height: 112px; margin-block: -56px 0; right: 16px; }
   .hero { min-height: 152px; }
   .hero h1 { margin-top: 22px; padding-right: 124px; font-size: 28px; }
   /* The first card follows the portal: the whole object stands sharp in its zone at the top right, and the words start under it. */
