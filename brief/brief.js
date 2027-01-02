@@ -222,6 +222,7 @@
       return asks("treatments") ? "cream" : asks("couple") ? "crowns" : "brief";
     }
     if (page.items.some((item) => item.t === "guide" || item.t === "copy")) return "lock";
+    if (has("copy_email", "anything")) return "envelope"; // the closing chapter: last details before sending
     if (has("deadline")) return "calendar";
     if (has("treatments")) return "roller";
     if (has("couple")) return "toast";
